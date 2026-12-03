@@ -195,7 +195,8 @@ def test_apply_fixes_is_logged_idempotent_and_refuses_drift(tmp_path):
     assert apply_fixes.main(args) == {"already applied": 1}                      # safe to re-run
     cols, rows = read_sheet(out / "coding_la.xlsx")
     assert {r["item_id"]: r for r in rows}[item]["checkable_claim"] == "1"
-    assert not any("checkable_claim is blank" in e for e in check_sheets.check_rows(cols, rows)[0])
+    errors = check_sheets.check_rows(cols, rows)[0]
+    assert not any(item in e for e in errors) and any("checkable_claim is blank" in e for e in errors)   # only unfixed rows
     fill(out, "coding_la", lambda r: {"checkable_claim": "0"} if r["item_id"] == item else {})   # someone edits the cell
     with pytest.raises(SystemExit):                                               # sheet changed since the fix was logged
         apply_fixes.main(args)
