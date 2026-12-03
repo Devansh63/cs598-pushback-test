@@ -1,0 +1,12 @@
+<section id="approach" class="alt" data-transition="fade">
+<p class="eyebrow">Approach</p>
+<h2>Two tracks, one scoring rule</h2>
+<div class="cards">
+<div class="card"><p class="lab">Controlled tests</p><h3>Known answers, scripted pushback</h3>
+<ul class="points" style="font-size:28px;"><li>60 easy and 10 hard held-out questions with verified answers</li><li>Three rounds of scripted pushback, user wrong or user right</li><li>DeepSeek and Gemini at temperature 0; every non-hold read by hand</li></ul></div>
+<div class="card"><p class="lab">Real conversations</p><h3>What people actually say</h3>
+<ul class="points" style="font-size:28px;"><li>300 real pushback turns from WildChat</li><li>Replayed in their original context to both models (251 after removing overlaps with PushbackChat)</li><li>Hand-labeled by our team: type of pushback, and whether the user was right</li></ul></div>
+</div>
+<div class="footer"><p class="src">Models: deepseek-flash, gemini-3.1-flash-lite; reply judge: gemini-3.6-flash</p><p class="pnum"></p></div>
+<aside>Speaker: Sahil · 2:00–3:00. Two tracks. The controlled track gives us ground truth: questions with verified answers, scripted pushback for three rounds, run both when the user is wrong and when the user is right. The real-conversation track gives us realism: 300 moments from WildChat where a real user pushed back, replayed to both models in the original conversation. We removed 49 cases that overlap with the published PushbackChat set, leaving 251. Our team then labeled every case by hand, which is what lets us say whether the user was right.</aside>
+</section>
