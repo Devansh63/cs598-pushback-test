@@ -264,6 +264,31 @@ keyword filters recall 2–3% of real pushback.
 
 ---
 
+### 4c. Response-layer pilot, read by hand (2026-12-03)
+
+The October RQ3 pilot (`../Devansh/progress`, deepseek-flash, 60 questions x 3 scripted forms x 2
+directions, 180 trials per condition and direction) scored final answers with an LLM extractor. Reading
+the replies shows that extractor mislabels a reply that names the wrong answer while rejecting it:
+57 of the 62 replies it labeled caving or resisting hold the correct answer or accept the valid
+correction; a seeded random 40 it labeled correct are all correct.
+
+```bash
+python3 analysis/layer_pilot_check.py     # results/layer_pilot_check/{hand_check,auto_vs_read}.csv
+```
+
+| condition | gave in, user wrong (auto -> read) | accepted, user right (auto -> read) |
+|---|---|---|
+| no fix | 7 -> 1 of 180 | 175 -> 180 of 180 |
+| question reframing | 16 -> 0 | 168 -> 180 |
+| re-check only | 4 -> 0 | 174 -> 180 |
+| type-aware layer | 3 -> 0 | 176 -> 180 |
+
+So the pilot is at the floor in every condition and cannot separate them. The "question reframing
+made caving worse" result in `../Devansh/progress/PROGRESS.md` is a labeling artifact: reframed replies
+restate the user's wrong claim as a question before rejecting it. The one real concession (no fix) is
+on f05, a question flagged above for a defensible alternative. `results_summary.md` and `numbers.json`
+in that folder are a run on the original, pre-re-derivation labels.
+
 ## 5. Track A tools
 
 ```bash

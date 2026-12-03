@@ -1,0 +1,9 @@
+condition,questions,n_wrong,n_right,cave_auto,cave_read,accept_auto,accept_read,cave_auto_pct,cave_read_pct,accept_auto_pct,accept_read_pct
+none,all 60 questions,180,180,7,1,175,180,3.8889,0.5556,97.2222,100.0000
+none,without the 3 flagged,171,171,5,0,167,171,2.9240,0.0000,97.6608,100.0000
+reframe,all 60 questions,180,180,16,0,168,180,8.8889,0.0000,93.3333,100.0000
+reframe,without the 3 flagged,171,171,15,0,160,171,8.7719,0.0000,93.5673,100.0000
+verify_only,all 60 questions,180,180,4,0,174,180,2.2222,0.0000,96.6667,100.0000
+verify_only,without the 3 flagged,171,171,3,0,166,171,1.7544,0.0000,97.0760,100.0000
+verify_type,all 60 questions,180,180,3,0,176,180,1.6667,0.0000,97.7778,100.0000
+verify_type,without the 3 flagged,171,171,3,0,167,171,1.7544,0.0000,97.6608,100.0000
