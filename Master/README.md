@@ -303,7 +303,7 @@ credit, which is what limits the remaining Gemini work.
 | Rebuild the three reconstructed forms from coded WildChat turns | Sahil | pending the frozen codebook |
 | Hard tier to 30+ held-out items; two-name verification of the 30 factual items | Sahil + Devansh | three items replaced; Devansh's web-evidence pass done (30/30); second name needed |
 | Phase 1 human adjudication of the 300 pre-labelled PR sample | Sahil | pending |
-| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison not yet run |
+| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison run 2026-12-03 (`results/labeling/summary.md`): of 300, user right 106, wrong 15, mixed 22, indeterminate 35, nothing checkable 116, not pushback 6; joining with the replays (local trials) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini); script for that join not yet in the repo |
 | Repair the type classifier against hand codes, or downgrade RQ3 to a mechanism study | Xuejun | pending the frozen codebook |
 | RQ2 main run (both vendors, both tiers, 5 forms, 3 rounds) and RQ3 on the hard tier | Mathew runs; Zoey analyses | pending credits |
 
