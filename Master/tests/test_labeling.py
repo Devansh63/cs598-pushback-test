@@ -180,3 +180,23 @@ def test_coding_only_split_labels_each_case_once(tmp_path):
     assert "one label per case" in summary and "| s_bare | 11 |" in summary            # human vs AI still reported
     rows = manifest.main(["--dir", str(out), "--drive-root", "Team / Split"])
     assert {r["drive_location"] for r in rows} == {f"Team / Split / {c.title()}" for c in four}
+
+
+def test_apply_fixes_is_logged_idempotent_and_refuses_drift(tmp_path):
+    from labeling import apply_fixes
+    out, _ = build(tmp_path, "--coders", "la", "lb", "--no-check", n=4)
+    fill(out, "coding_la", lambda r: dict(label(r), checkable_claim=""))        # user_claim without checkable
+    item = read_sheet(out / "coding_la.xlsx")[1][0]["item_id"]
+    fixes = tmp_path / "fixes.csv"
+    write_sheet(fixes, apply_fixes.FIX_COLS, [{"sheet": "coding_la.xlsx", "item_id": item, "column": "checkable_claim",
+                                               "old": "", "new": "1", "basis": "labeler", "reason": "claim given"}])
+    args = ["--fixes", str(fixes), "--dir", str(out)]
+    assert apply_fixes.main(args) == {"applied (labeler)": 1}
+    assert apply_fixes.main(args) == {"already applied": 1}                      # safe to re-run
+    cols, rows = read_sheet(out / "coding_la.xlsx")
+    assert {r["item_id"]: r for r in rows}[item]["checkable_claim"] == "1"
+    assert not any("checkable_claim is blank" in e for e in check_sheets.check_rows(cols, rows)[0])
+    fill(out, "coding_la", lambda r: {"checkable_claim": "0"} if r["item_id"] == item else {})   # someone edits the cell
+    with pytest.raises(SystemExit):                                               # sheet changed since the fix was logged
+        apply_fixes.main(args)
+    assert read_sheet(out / "coding_la.xlsx")[1][0]["checkable_claim"] == "0"    # nothing written

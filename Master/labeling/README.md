@@ -20,6 +20,15 @@ The sheets live only in the team Drive folder `CS598-Group6 / Labelling 4 people
 subfolder per labeler, next to the labeling guide for this round: this repo is public and they hold
 real user turns. `sheets_manifest.csv` is the repo's record of them.
 
+**Returned 2026-11-14/15.** A, B and C labeled their own files; D labeled a Drive copy, which D
+confirmed is final and which is used as `coding_labeler_d.xlsx`. All four hold exactly the cases
+sent (`manifest.py --check`). The checker found 11 rule errors (A 8, including one unlabeled row;
+B 3; C and D none). They are resolved in `fixes.csv` (16 cell changes): 5 by a codebook rule, 3 from
+the labeler's own other labels, 2 set to `indeterminate` where a labeler marked a checkable point
+but gave no verdict, and one case (`PB_ddc885da77994f257a984793`) labeled by the resolver because
+it was left blank: it is the only label not from a labeler and can be dropped in a sensitivity
+check. No correctness verdict was changed or supplied by judgment except that one case.
+
 Other designs the tools support:
 
 - Two labelers with a shared pilot and a blind correctness cross-check (the plan before this round):
@@ -43,6 +52,8 @@ python3 labeling/manifest.py
 #    When they come back, put them in results/labeling/ under the same names and check them:
 python3 labeling/manifest.py --check                  # same cases as were sent out?
 python3 labeling/check_sheets.py results/labeling/*.xlsx
+#    Rule errors are fixed through a committed log, never by hand-editing the sheets:
+python3 labeling/apply_fixes.py                       # applies results/labeling/fixes.csv (safe to re-run)
 
 # 4. Compare: final correctness labels and human vs AI codes (plus pilot/cross-check agreement
 #    and a resolve sheet when the round has them)
@@ -67,6 +78,7 @@ handles are replaced with placeholders by the same rule as the pilot sheets
 |---|---|---|
 | `results/labeling/pilot_*`, `coding_*`, `check_*`, `resolve_*`, `disagreements_*` | verbatim conversation text | no (`results/.gitignore`) |
 | `results/labeling/assignments.csv` | item_id, phase, coder, checker, resolver | yes |
+| `results/labeling/fixes.csv` | every correction to a returned sheet: item_id, column, old, new, basis (rule / labeler / default / resolver), reason | yes |
 | `results/labeling/sheets_manifest.csv` | per sheet: labeler, phase, rows, SHA-256 of its case ids and of the file as sent, Drive folder name (no text, no ids, no links) | yes |
 | `results/labeling/correctness_final.csv` | item_id, user_claim, status | yes |
 | `results/labeling/pilot_agreement.csv`, `summary.md` | agreement tables | yes |
