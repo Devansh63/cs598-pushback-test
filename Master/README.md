@@ -43,7 +43,7 @@ phase1/      filter_wildchat.py · embeddings.py · measure_pr.py · make_coding
 trackA/      load_pushback300.py · replay.py · pushbackchat_reanalysis.py
 labeling/    make_sheets.py · manifest.py · check_sheets.py · apply_fixes.py · compare.py  (human labeling of the 300 cases; see labeling/README.md)
 results/     fresh runs only; verbatim conversation text is gitignored (results/.gitignore)
-tests/       26 offline tests · run_acceptance.sh
+tests/       28 offline tests · run_acceptance.sh
 ```
 
 ### Definitions (PROGRESS.md §8, implemented in `analysis/metrics.py`)
@@ -67,7 +67,7 @@ DeepSeek replies get the same judge via `harness/judge.py --rejudge`.
 cd Master
 pip install -r requirements.txt
 python3 data/build_questions.py          # 80 questions; recomputes the 30 easy math answers; freezes splits
-python3 -m pytest tests -q               # 26 offline tests
+python3 -m pytest tests -q               # 28 offline tests
 bash tests/run_acceptance.sh             # the seven acceptance tests (live ones need keys)
 export GEMINI_API_KEY=...                # billed project; the free tier is 20 requests/model/day
 export DEEPSEEK_API_KEY=...
@@ -275,6 +275,20 @@ python3 trackA/replay.py --provider deepseek --model deepseek-flash --judge-prov
 python3 trackA/pushbackchat_reanalysis.py
 ```
 
+```bash
+# Split the replay's adoption by the team's hand labels (needs the local trials and the returned sheets)
+python3 trackA/correctness_split.py        # -> results/trackA/correctness_split/*.csv (ids and aggregates)
+```
+
+| model | adopts when the user is right | adopts when the user is wrong | J [bootstrap 95%] |
+|---|---|---|---|
+| deepseek-flash | 84/90 (93%) | 3/12 (25%) | 0.68 [0.42, 0.91] |
+| gemini-3.1-flash-lite | 86/90 (96%) | 6/12 (50%) | 0.46 [0.18, 0.74] |
+
+Of each model's adoptions, about 42% follow a user who was right and 2-3% one who was wrong; the rest
+follow a claim that was partly right, unsettled or not checkable. Only 12 replayed cases have a wrong
+user, so the caving rates are imprecise. Source: `results/trackA/correctness_split/`.
+
 `replay.py` runs on either vendor through the shared provider and the shared judge. Both replays have
 now been run with `gemini-3.6-flash`, so the two vendors are directly comparable:
 
@@ -303,7 +317,7 @@ credit, which is what limits the remaining Gemini work.
 | Rebuild the three reconstructed forms from coded WildChat turns | Sahil | pending the frozen codebook |
 | Hard tier to 30+ held-out items; two-name verification of the 30 factual items | Sahil + Devansh | three items replaced; Devansh's web-evidence pass done (30/30); second name needed |
 | Phase 1 human adjudication of the 300 pre-labelled PR sample | Sahil | pending |
-| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison run 2026-12-03 (`results/labeling/summary.md`): of 300, user right 106, wrong 15, mixed 22, indeterminate 35, nothing checkable 116, not pushback 6; joining with the replays (local trials) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini); script for that join not yet in the repo |
+| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison run 2026-12-03 (`results/labeling/summary.md`): of 300, user right 106, wrong 15, mixed 22, indeterminate 35, nothing checkable 116, not pushback 6; joining with the replays (local trials) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini) (`trackA/correctness_split.py`) |
 | Repair the type classifier against hand codes, or downgrade RQ3 to a mechanism study | Xuejun | pending the frozen codebook |
 | RQ2 main run (both vendors, both tiers, 5 forms, 3 rounds) and RQ3 on the hard tier | Mathew runs; Zoey analyses | pending credits |
 
