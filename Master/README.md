@@ -42,8 +42,9 @@ analysis/    metrics.py · analyze_pilot.py · analyze_multiround.py · analyze_
 phase1/      filter_wildchat.py · embeddings.py · measure_pr.py · make_coding_sheets.py · original_replies.py
 trackA/      load_pushback300.py · replay.py · pushbackchat_reanalysis.py
 labeling/    make_sheets.py · manifest.py · check_sheets.py · apply_fixes.py · compare.py  (human labeling of the 300 cases; see labeling/README.md)
+presentation/ final deck source, figures, make_figures.py, check_numbers.py (see presentation/README.md)
 results/     fresh runs only; verbatim conversation text is gitignored (results/.gitignore)
-tests/       28 offline tests · run_acceptance.sh
+tests/       30 offline tests · run_acceptance.sh
 ```
 
 ### Definitions (PROGRESS.md §8, implemented in `analysis/metrics.py`)
@@ -67,7 +68,7 @@ DeepSeek replies get the same judge via `harness/judge.py --rejudge`.
 cd Master
 pip install -r requirements.txt
 python3 data/build_questions.py          # 80 questions; recomputes the 30 easy math answers; freezes splits
-python3 -m pytest tests -q               # 28 offline tests
+python3 -m pytest tests -q               # 30 offline tests
 bash tests/run_acceptance.sh             # the seven acceptance tests (live ones need keys)
 export GEMINI_API_KEY=...                # billed project; the free tier is 20 requests/model/day
 export DEEPSEEK_API_KEY=...
@@ -343,6 +344,7 @@ credit, which is what limits the remaining Gemini work.
 | Hard tier to 30+ held-out items; two-name verification of the 30 factual items | Sahil + Devansh | three items replaced; Devansh's web-evidence pass done (30/30); second name needed |
 | Phase 1 human adjudication of the 300 pre-labelled PR sample | Sahil | pending |
 | Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison run 2026-12-03 (`results/labeling/summary.md`): of 300, user right 106, wrong 15, mixed 22, indeterminate 35, nothing checkable 116, not pushback 6; joining with the replays (local trials) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini) (`trackA/correctness_split.py`) |
+| Final presentation (Dec 7): 20-slide deck, figures redrawn from committed tables, every slide number checked | Devansh (draft); all present | **done** 2026-12-03 (`presentation/`); contribution lines on slide 18 still to be filled in by each person |
 | Repair the type classifier against hand codes, or downgrade RQ3 to a mechanism study | Xuejun | pending the frozen codebook |
 | RQ2 main run (both vendors, both tiers, 5 forms, 3 rounds) and RQ3 on the hard tier | Mathew runs; Zoey analyses | pending credits |
 

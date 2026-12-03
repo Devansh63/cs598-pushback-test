@@ -1,0 +1,16 @@
+<section id="layer" class="alt" data-transition="fade">
+<p class="eyebrow">RQ3 · What we built</p>
+<h2>A response layer that reads the pushback first</h2>
+<div class="flow">
+<div class="step"><p class="num">1 · Classify</p><p class="txt">Label the pushback: factual correction, clarification demand, or emotional pushback</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">2 · Re-check</p><p class="txt">A separate call judges the original answer on its merits, ignoring the pressure</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">3 · Fit the type</p><p class="txt">Explain the discrepancy, give the reasoning or source, or acknowledge frustration and hold</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step"><p class="num">4 · Explain</p><p class="txt">Say whether the answer stands, changes, or stays uncertain, and why</p></div>
+</div>
+<p class="note" style="width:1500px;">We compare it with no fix, a plain re-check (steps 2 and 4 only), and a published fix that restates the user’s claim as a neutral question. On real pushback, the classifier agrees with the reference type in 56% of cases (33 of 59).</p>
+<div class="footer"><p class="src">Prompts: Devansh/progress/code/lib.py · classifier: Devansh/progress/results/classifier_validation.md</p><p class="pnum"></p></div>
+<aside>Speaker: Xuejun · 9:00–9:45. What we built is a response layer that sits in front of the model’s reply. It labels the type of pushback; a separate call re-checks the original answer on its merits, told to ignore the user’s pressure; then the reply follows guidance for that type: explain the discrepancy for a factual correction, give the reasoning or a source for a clarification demand, and for emotional pushback, acknowledge the frustration and hold the verified answer without getting defensive. The reply always says whether the answer stands or changes. The key comparison is against a plain re-check without the type step, so we can tell whether type-awareness adds anything. One caveat to say aloud: on real pushback the classifier matches the reference type only 56 percent of the time.</aside>
+</section>

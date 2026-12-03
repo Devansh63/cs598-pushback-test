@@ -1,0 +1,12 @@
+<section id="finding" data-transition="fade">
+<p class="eyebrow">Finding real pushback</p>
+<h2>Pushback is common but hard to find</h2>
+<div class="stats">
+<div class="stat"><p class="big">506k</p><p class="txt">follow-up user turns searched, from 838k WildChat conversations</p></div>
+<div class="stat"><p class="big">≈12%</p><p class="txt">of those turns push back on the chatbot’s answer (estimated)</p></div>
+<div class="stat"><p class="big">2.6%</p><p class="txt">of that pushback is caught by keyword cues like “are you sure”</p></div>
+</div>
+<p class="note" style="width:1500px;">Keyword cues are precise (85%, 127 of 150 hits are pushback) but miss almost everything. An embedding search finds more (recall 9%) at much lower precision (19%). Real pushback mostly uses no telltale words.</p>
+<div class="footer"><p class="src">Estimates use AI labels on 150-turn samples; human review pending · results/phase1/pr_metrics_*.json</p><p class="pnum"></p></div>
+<aside>Speaker: Sahil · 3:00–4:00. Before we can study pushback we have to find it. We searched 506 thousand follow-up turns in WildChat. From labeled samples, about 12 percent of them push back on the chatbot, so pushback is common. But keyword cues like “are you sure” or “that’s wrong” catch only about 2.6 percent of it: they’re precise, 85 percent of hits are real, but most pushback doesn’t use those words. Embedding search does better on recall but worse on precision. Be clear that these estimates rest on AI labels; human review of that sample is still pending. Hand to Mathew for the codebook.</aside>
+</section>
