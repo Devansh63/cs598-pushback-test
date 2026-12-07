@@ -16,7 +16,7 @@ Start with [`Devansh/README.md`](Devansh/README.md) for the findings and the rep
 
 ## Final presentation (December 7, 2026)
 
-**Slides (Google Slides, Illinois template):** [How Real People Push Back: Final Presentation](https://docs.google.com/presentation/d/1cYrmsaqvO1DMSsOAjesqwO5Jv-dVKgvmatCsJ6vD9cE/edit)
+**Slides (Google Slides, Illinois template):** [How Real People Push Back: Final Presentation](https://docs.google.com/presentation/d/1c4d1hU5RV4x3Jqjz9NwEGq7wRHNpuZbqkoEtlfdjHZg/edit)
 
 The slides are built from [`Master/presentation/`](Master/presentation/), where every number on them is checked against
 its committed source (`python3 Master/presentation/check_numbers.py`).

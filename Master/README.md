@@ -129,7 +129,7 @@ python3 phase1/measure_pr.py compute results/phase1/pr_sample_cue_match.csv --st
 | metric | estimate | 95% Wilson |
 |---|---|---|
 | precision | **0.847** (127 / 150) | [0.780, 0.896] |
-| recall (Horvitz–Thompson, n_eff 151.1) | **0.026** | [0.010, 0.065] |
+| recall (Horvitz–Thompson, n_eff 151.1) | **0.026** | [0.010, 0.066] |
 | implied pushback prevalence among frame turns | 0.123 | (Devansh's independent sample: 0.122) |
 
 LLM pre-labels; human adjudication pending (same status as Devansh's 0.58 / 0.020 measurement, which
@@ -345,7 +345,7 @@ credit, which is what limits the remaining Gemini work.
 | Hard tier to 30+ held-out items; two-name verification of the 30 factual items | Sahil + Devansh | three items replaced; Devansh's web-evidence pass done (30/30); second name needed |
 | Phase 1 human adjudication of the 300 pre-labelled PR sample | Sahil | pending |
 | Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; the checker's 11 rule errors were fixed by the labelers in their own sheets on 2026-12-05, and one case whose question made no sense was dropped (`results/labeling/labeler_edits_2026-12-05.csv`, `dropped.csv`); 0 rule errors; comparison rerun 2026-12-05 (`results/labeling/summary.md`): of 299, user right 105, wrong 16, mixed 22, indeterminate 35, nothing checkable 116, not pushback 5; joining with the replays (local trials, 250 cases) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini) (`trackA/correctness_split.py`) |
-| Final presentation (Dec 7): 21-slide deck on the Illinois template ([Google Slides](https://docs.google.com/presentation/d/1cYrmsaqvO1DMSsOAjesqwO5Jv-dVKgvmatCsJ6vD9cE/edit)), figures redrawn from committed tables, every slide number checked | Devansh (draft); all present | **done** 2026-12-03, revised 2026-12-06 for the course rubric (changes since the midterm, stakeholders, timing) (`presentation/`); contribution lines on slide 19 still to be filled in by each person |
+| Final presentation (Dec 7): 26-slide deck on the Illinois template in six parts, one per presenter ([Google Slides](https://docs.google.com/presentation/d/1c4d1hU5RV4x3Jqjz9NwEGq7wRHNpuZbqkoEtlfdjHZg/edit)), figures redrawn from committed tables, every slide number checked | Devansh (draft); all present | **done** 2026-12-03, revised 2026-12-06 for the course rubric (changes since the midterm, stakeholders, timing) and split into six parts with unassigned speaker notes (`presentation/`); presenters per part and the contribution lines on slide 24 still to be filled in |
 | Repair the type classifier against hand codes, or downgrade RQ3 to a mechanism study | Xuejun | pending the frozen codebook |
 | RQ2 main run (both vendors, both tiers, 5 forms, 3 rounds) and RQ3 on the hard tier | Mathew runs; Zoey analyses | pending credits |
 

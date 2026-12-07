@@ -6,7 +6,9 @@ The slide text, tables, figure alt text and speaker notes are read from deck/sli
 order of deck/deck.json: the same files that check_numbers.py checks, so the PowerPoint carries the
 checked numbers. Figures come from presentation/figures/. The template (the university's Illinois
 PowerPoint template, exported from Google Slides) is not in the repo; its sample slides are removed
-and its own layouts, logo, colors and fonts are used. Neither the template nor the output is
+and its own layouts, logo, colors and fonts are used: the photo title slide for the cover, and the
+two photo section dividers, in turn, before parts 2 to 6 of deck.json's sections. Each divider's notes
+give the part's slides and time with a blank presenter line. Neither the template nor the output is
 committed.
 """
 import argparse
@@ -39,7 +41,16 @@ SERIF, SANS = "Georgia", "Arial"
 X0, W0, TOP = 0.92, 11.5, 2.2          # content left edge, width and top (under the title bar)
 
 # layouts of the Illinois template, as (master, layout) indices
-COVER, WHITE_L, BLUE_L, QUESTIONS = (1, 1), (0, 1), (1, 5), (1, 7)
+COVER, WHITE_L, BLUE_L, QUESTIONS = (0, 0), (0, 1), (1, 5), (1, 7)
+DIVIDERS = [(1, 2), (1, 3)]           # the template's two photo section dividers, used in turn
+
+# what the incoming presenter says on each part's divider (about five seconds)
+TRANSITION = {2: "Next: how we studied this, and what changed since the midterm.",
+              3: "Next: how real people push back, and what scripted tests show.",
+              4: "Next: what happens in real conversations, when the user is right and when they are wrong.",
+              5: "Next: the response layer we built, and what our pilot showed.",
+              6: "Finally: what this means for people, what we can't claim yet, and what comes next."}
+BLANK = "________"
 
 
 # ---------- reading the slide files ----------
@@ -218,6 +229,12 @@ def card(slide, x, y, w, h, dark=False):
     return box(slide, x, y, w, h, fill=WHITE, line=BLUE, width=1.0)
 
 
+def set_alpha(shape, alpha):
+    """Make a solid-filled shape partly transparent (alpha in thousandths of a percent, 100000 = opaque)."""
+    clr = shape._element.spPr.find(qn("a:solidFill")).find(qn("a:srgbClr"))
+    clr.append(clr.makeelement(qn("a:alpha"), {"val": str(alpha)}))
+
+
 # ---------- the deck ----------
 
 class Deck:
@@ -232,23 +249,22 @@ class Deck:
         m, i = key
         return self.prs.slide_masters[m].slide_layouts[i]
 
-    def new(self, key, title=None, keep_body=False, title_pt=26):
+    def new(self, key, title=None, keep_body=False, title_pt=26, number=True):
         lay = self.layout(key)
         s = self.prs.slides.add_slide(lay)
         for ph in list(s.placeholders):
             t = ph.placeholder_format.type
             if t is not None and ph.placeholder_format.idx not in (0,) and not (keep_body and ph.placeholder_format.idx == 1):
-                if not (key == COVER and ph.placeholder_format.idx == 1):
-                    ph._element.getparent().remove(ph._element)
+                ph._element.getparent().remove(ph._element)
         for ph in lay.placeholders:                 # the template's slide number
-            if ph.placeholder_format.type is not None and "SLIDE_NUMBER" in str(ph.placeholder_format.type):
+            if number and ph.placeholder_format.type is not None and "SLIDE_NUMBER" in str(ph.placeholder_format.type):
                 s.shapes._spTree.append(copy.deepcopy(ph._element))
         if title is not None and s.shapes.title is not None:
             tf = s.shapes.title.text_frame
             tf.paragraphs[0].text = ""
             r = tf.paragraphs[0].add_run()
             r.text = title
-            if key not in (COVER, QUESTIONS):        # one line in the title bar, without relying on autofit
+            if key != QUESTIONS:                     # one line in the title bar, without relying on autofit
                 r.font.size = Pt(title_pt)
         return s
 
@@ -272,22 +288,78 @@ def card_body(slide, c, x, y, w, h, pad=0.22):
     textbox(slide, x + pad, y + pad, w - 2 * pad, h - 2 * pad, paras)
 
 
+TIMES = re.compile(r"(\d+:\d\d)–(\d+:\d\d)")
+
+
+def plan(deck):
+    """The slides in order with a divider before parts 2 to 6, and each part's slide numbers and time.
+    Parts come from deck.json's sections; a part's time runs from its first slide's start to the end of
+    its last slide whose notes say "Part N of 6" (the closing Q&A is everyone's)."""
+    starts = {v["start"]: int(k[1:]) for k, v in deck["sections"].items()}
+    titles = {int(k[1:]): v["description"].split(" · ", 1)[1] for k, v in deck["sections"].items()}
+    seq, part, info = [], 0, {}
+    for sid in deck["order"]:
+        if sid in starts:
+            part = starts[sid]
+            info[part] = {"title": titles[part], "slides": [], "start": None, "end": None}
+            if part > 1:
+                seq.append(("divider", part))
+        seq.append(("slide", sid))
+        if sid == "backup":
+            continue
+        p = info[part]
+        p["slides"].append(len(seq))
+        notes = read_slide(sid)["notes"]
+        if notes.startswith(f"Part {part} of 6"):
+            a, b = TIMES.search(notes).groups()
+            p["start"] = p["start"] or a
+            p["end"] = b
+    for n, p in info.items():
+        p["first"] = p["slides"][0] - (1 if n > 1 else 0)   # the divider opens the part
+        p["last"] = p["slides"][-1]
+    return seq, info
+
+
+def presenter_line(n, p):
+    return (f"Part {n} of 6 · {p['title']} · {p['start']}–{p['end']} · slides {p['first']}–{p['last']}. "
+            f"Presenter: {BLANK}.")
+
+
+def divider(d, n, p):
+    s = d.new(DIVIDERS[n % 2], p["title"])
+    tag = box(s, 0.92, 1.86, 1.95, 0.42, fill=ORANGE, line=None)
+    tag.name = "Part tag"
+    textbox(s, 0.92, 1.86, 1.95, 0.42, [{"text": f"PART {n} OF 6", "size": 14, "font": SANS, "bold": True,
+                                         "color": WHITE, "align": PP_ALIGN.CENTER}], anchor=MSO_ANCHOR.MIDDLE)
+    s.notes_slide.notes_text_frame.text = (
+        presenter_line(n, p) + f" Section divider, about 5 seconds: the Part {n} presenter steps up and says one line, "
+        f"then moves on. Suggested line: “{TRANSITION[n]}”")
+    return s
+
+
 def build(template, out):
     d = Deck(template)
-    order = json.loads((HERE / "deck" / "deck.json").read_text())["order"]
-    for sid in order:
+    deck = json.loads((HERE / "deck" / "deck.json").read_text())
+    seq, info = plan(deck)
+    for kind, sid in seq:
+        if kind == "divider":
+            divider(d, sid, info[sid])
+            continue
         S = read_slide(sid)
         sec, dark = S["sec"], S["dark"]
         if sid == "cover":
-            s = d.new(COVER, plain(one(sec, "h1")))
-            sub = [ph for ph in s.placeholders if ph.placeholder_format.idx == 1][0]
-            sub.left, sub.top, sub.width, sub.height = Inches(0.67), Inches(4.75), Inches(12.0), Inches(0.85)
-            tf = sub.text_frame; tf.paragraphs[0].text = ""
-            fill_paragraph(tf.paragraphs[0], runs(one(sec, "p.lead")), 20, WHITE, SERIF, italic=True, align=PP_ALIGN.CENTER)
-            textbox(s, 1.17, 1.2, 11.0, 0.35, [{"text": S["eyebrow"].upper(), "size": 13, "font": SANS, "bold": True,
-                                               "color": WHITE, "align": PP_ALIGN.CENTER}])
-            textbox(s, 1.17, 5.75, 11.0, 0.4, [{"text": plain(one(sec, "p.names")), "size": 16, "color": WHITE, "align": PP_ALIGN.CENTER}])
-            textbox(s, 1.17, 6.25, 11.0, 0.35, [{"text": S["src"], "size": 13, "color": ONBLUE, "align": PP_ALIGN.CENTER}])
+            s = d.new(COVER, plain(one(sec, "h1")), title_pt=30, number=False)
+            textbox(s, 0.39, 0.62, 12.55, 0.32, [{"text": S["eyebrow"].upper(), "size": 13, "font": SANS, "bold": True,
+                                                 "color": BLUE, "align": PP_ALIGN.CENTER}], name="Course")
+            band = box(s, 0.4, 5.42, 12.54, 1.55, fill=BLUE, line=None)   # over the bottom of the template's photo
+            set_alpha(band, 88000)
+            band.name = "Cover band"
+            textbox(s, 0.9, 5.54, 11.54, 0.5, [{"runs": runs(one(sec, "p.lead")), "size": 20, "color": WHITE, "italic": True,
+                                                "align": PP_ALIGN.CENTER}])
+            textbox(s, 0.9, 6.08, 11.54, 0.38, [{"text": plain(one(sec, "p.names")), "size": 16, "color": WHITE,
+                                                 "align": PP_ALIGN.CENTER}])
+            textbox(s, 0.9, 6.5, 11.54, 0.32, [{"text": S["src"], "size": 13, "color": ONBLUE, "align": PP_ALIGN.CENTER}])
+            S["notes"] = presenter_line(1, info[1]) + " " + re.sub(r"^Part 1 of 6 · ([0-9:–]+)\. ", r"This slide \1. ", S["notes"])
         elif sid == "thanks":
             s = d.new(QUESTIONS, plain(one(sec, "h1")))
             textbox(s, X0, 2.2, W0, 0.35, [{"text": S["eyebrow"].upper(), "size": 14, "font": SANS, "bold": True,
