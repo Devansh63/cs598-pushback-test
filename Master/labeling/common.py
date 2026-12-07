@@ -79,6 +79,17 @@ def write_sheet(path, cols, rows):
             w.writerow({c: r.get(c, "") for c in cols})
 
 
+DROPPED = "dropped.csv"
+DROPPED_COLS = ["sheet", "item_id", "reason", "decided_by", "date"]
+
+
+def read_dropped(directory):
+    """Cases the team removed from a returned sheet, keyed by item_id (dropped.csv, committed: ids
+    and reasons only). A dropped case is left out of every count instead of being treated as an error."""
+    path = Path(directory) / DROPPED
+    return {cell(r.get("item_id")): r for r in read_sheet(path)[1]} if path.exists() else {}
+
+
 def find_sheet(directory, stem):
     """The returned sheet `stem`.xlsx, else `stem`.csv, else None."""
     for ext in (".xlsx", ".csv"):

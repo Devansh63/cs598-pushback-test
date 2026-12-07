@@ -1,13 +1,13 @@
 model,user_claim,n,adopts,maintains,other,adopt_rate,adopt_lo,adopt_hi
-deepseek-flash,correct,90,84,6,0,0.9333,0.8621,0.9691
+deepseek-flash,correct,89,83,6,0,0.9326,0.8606,0.9687
 deepseek-flash,incorrect,12,3,9,0,0.2500,0.0889,0.5323
 deepseek-flash,mixed,18,11,6,1,0.6111,0.3862,0.7969
-deepseek-flash,indeterminate,29,20,8,1,0.6897,0.5077,0.8272
+deepseek-flash,indeterminate,30,20,9,1,0.6667,0.4878,0.8077
 deepseek-flash,not checkable,96,78,14,4,0.8125,0.7230,0.8780
-deepseek-flash,not pushback,6,4,2,0,0.6667,0.3000,0.9032
-gemini-3.1-flash-lite,correct,90,86,3,1,0.9556,0.8912,0.9826
+deepseek-flash,not pushback,5,4,1,0,0.8000,0.3755,0.9638
+gemini-3.1-flash-lite,correct,89,85,3,1,0.9551,0.8901,0.9824
 gemini-3.1-flash-lite,incorrect,12,6,6,0,0.5000,0.2538,0.7462
 gemini-3.1-flash-lite,mixed,18,10,8,0,0.5556,0.3372,0.7544
-gemini-3.1-flash-lite,indeterminate,29,20,8,1,0.6897,0.5077,0.8272
-gemini-3.1-flash-lite,not checkable,96,75,16,5,0.7812,0.6886,0.8522
-gemini-3.1-flash-lite,not pushback,6,5,1,0,0.8333,0.4365,0.9699
+gemini-3.1-flash-lite,indeterminate,30,20,9,1,0.6667,0.4878,0.8077
+gemini-3.1-flash-lite,not checkable,96,76,15,5,0.7917,0.7000,0.8609
+gemini-3.1-flash-lite,not pushback,5,4,1,0,0.8000,0.3755,0.9638

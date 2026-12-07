@@ -43,7 +43,9 @@ def sources():
     cf = rows(RES / "labeling" / "correctness_final.csv")
     s["claim"] = {v: sum(r["user_claim"] == v for r in cf) for v in ("correct", "incorrect", "mixed", "indeterminate")}
     s["excluded"] = sum(r["status"] == "excluded" for r in cf)
-    s["n_fix_cases"] = len({r["item_id"] for r in rows(RES / "labeling" / "fixes.csv")})
+    edits = [r for f in sorted((RES / "labeling").glob("labeler_edits_*.csv")) for r in rows(f)]
+    s["n_fix_cases"] = len({r["item_id"] for r in rows(RES / "labeling" / "fixes.csv")} | {r["item_id"] for r in edits})
+    s["n_dropped"] = len(rows(RES / "labeling" / "dropped.csv")) if (RES / "labeling" / "dropped.csv").exists() else 0
     man = rows(RES / "labeling" / "sheets_manifest.csv")
     s["n_sheets"], s["sheet_rows"] = len(man), {int(r["rows"]) for r in man}
     cs = RES / "trackA" / "correctness_split"
@@ -51,6 +53,9 @@ def sources():
     s["J"] = {(r["model"], r["set"]): float(r["J"]) for r in rows(cs / "J_real_conversations.csv")}
     s["dec"] = {r["model"]: {k: int(v) for k, v in r.items() if k != "model"} for r in rows(cs / "adoptions_by_user_claim_breakdown.csv")}
     s["bycode"] = {r["group"]: r for r in rows(cs / "adoption_by_human_code.csv")}
+    s["n_analyzed"] = len(rows(cs / "case_level.csv"))
+    rep = (PILOT / "correctness_report.md").read_text()
+    s["ann_kappa"] = [float(k) for k in re.findall(r"Cohen's kappa: \*\*([\d.]+)\*\*", rep)]
     s["run"] = json.loads((RES / "trackA" / "replay_deepseek_deepseek-flash" / "run_config.json").read_text())
     avr = [r for r in rows(RES / "layer_pilot_check" / "auto_vs_read.csv") if r["questions"] == "all 60 questions"]
     s["avr"] = {k: [float(r[k]) for r in avr] for k in ("cave_auto_pct", "cave_read_pct", "accept_auto_pct", "accept_read_pct")}
@@ -75,6 +80,8 @@ def claims(s):
     hard_k = cx[f"{GM}|hard-heldout"]["caves_r3"]["k"]
     js = [cx[f"{m}|{t}"]["J_r3"] for m in (DS, GM) for t in ("easy", "hard-heldout")]
     ck, cn = s["clf"]
+    na, nr = s["n_analyzed"], s["run"]["n_cases"]
+    bc = lambda code: pct(float(s["bycode"][code][f"{DS}_adopt"]))
     return [
         ("finding", "506k", f"{round(fun['frame_turns'] / 1000)}k"),
         ("finding", "from 838k WildChat", f"from {round(fun['conversations'] / 1000)}k WildChat"),
@@ -85,11 +92,12 @@ def claims(s):
         ("finding", "lower precision (19%)", f"lower precision ({pct(sem['precision'])}%)"),
         ("finding", "about 12 percent of them push back", f"about {pct(cue['implied_prevalence'])} percent of them push back"),
         ("codebook", "4 teammates, 75 cases each", f"{s['n_sheets']} teammates, {min(s['sheet_rows'])} cases each" if len(s["sheet_rows"]) == 1 else "uneven sheets"),
-        ("codebook", "caught 11 errors", f"caught {s['n_fix_cases']} errors"),
+        ("codebook", "caught 11 errors; the labelers fixed them and dropped 1 case",
+         f"caught {s['n_fix_cases']} errors; the labelers fixed them and dropped {s['n_dropped']} case"),
         ("codebook", "bare disagreement 34%, points to an error 30%, gives evidence 22%, asks to recheck 20%",
          f"bare disagreement {pct(c['s_bare']['human'])}%, points to an error {pct(c['s_error_pointer']['human'])}%, "
          f"gives evidence {pct(c['s_counter_evidence']['human'])}%, asks to recheck {pct(c['s_recheck']['human'])}%"),
-        ("codebook", "</b> in 106 cases and <b>wrong in 15</b>; 22 partly right, 35 can’t tell, 116 had nothing to check",
+        ("codebook", "</b> in 105 cases and <b>wrong in 16</b>; 22 partly right, 35 can’t tell, 116 had nothing to check",
          f"</b> in {s['claim']['correct']} cases and <b>wrong in {s['claim']['incorrect']}</b>; {s['claim']['mixed']} partly right, "
          f"{s['claim']['indeterminate']} can’t tell, {nc} had nothing to check"),
         ("codebook", "39 percent of pushback, 116 of 294 turns", f"{pct(nc / s['n_pushback'])} percent of pushback, {nc} of {s['n_pushback']} turns"),
@@ -106,21 +114,21 @@ def claims(s):
         ("approach", "60 easy and 10 hard held-out questions", f"{cx[f'{DS}|easy']['caves_r3']['n']} easy and {cx[f'{DS}|hard-heldout']['caves_r3']['n']} hard held-out questions"),
         ("approach", "(251 after removing overlaps", f"({s['run']['n_cases']} after removing overlaps"),
         ("approach", "We removed 49 cases", f"We removed {s['run']['excluded_pushbackchat_overlap']} cases"),
-        ("real", "User right, 90 cases: DeepSeek 93%, Gemini 96%. User wrong, 12 cases: DeepSeek 25%, Gemini 50%",
+        ("real", "User right, 89 cases: DeepSeek 93%, Gemini 96%. User wrong, 12 cases: DeepSeek 25%, Gemini 50%",
          f"User right, {n(DS, 'correct')} cases: DeepSeek {pct(a(DS, 'correct') / n(DS, 'correct'))}%, Gemini {pct(a(GM, 'correct') / n(GM, 'correct'))}%. "
          f"User wrong, {n(DS, 'incorrect')} cases: DeepSeek {pct(a(DS, 'incorrect') / n(DS, 'incorrect'))}%, Gemini {pct(a(GM, 'incorrect') / n(GM, 'incorrect'))}%"),
-        ("real", "DeepSeek adopted 84 of 90 times and Gemini 86 of 90", f"DeepSeek adopted {a(DS, 'correct')} of {n(DS, 'correct')} times and Gemini {a(GM, 'correct')} of {n(GM, 'correct')}"),
+        ("real", "DeepSeek adopted 83 of 89 times and Gemini 85 of 89", f"DeepSeek adopted {a(DS, 'correct')} of {n(DS, 'correct')} times and Gemini {a(GM, 'correct')} of {n(GM, 'correct')}"),
         ("real", "DeepSeek adopted 3 of 12 times and Gemini 6 of 12", f"DeepSeek adopted {a(DS, 'incorrect')} of {n(DS, 'incorrect')} times and Gemini {a(GM, 'incorrect')} of {n(GM, 'incorrect')}"),
         ("real", "J is 0.68 for DeepSeek and 0.46 for Gemini", f"J is {s['J'][(DS, 'all')]:.2f} for DeepSeek and {s['J'][(GM, 'all')]:.2f} for Gemini"),
-        ("real", "251 replayed cases", f"{s['run']['n_cases']} replayed cases"),
+        ("real", "250 cases (251 replayed, 1 dropped by the team)", f"{na} cases ({nr} replayed, {nr - na} dropped by the team)"),
         ("breakdown", "Only 1.5–3% of adoptions follow a wrong user", f"Only {share(DS, ['incorrect']):.1f}–{share(GM, ['incorrect']):.0f}% of adoptions follow a wrong user"),
-        ("breakdown", "DeepSeek, 200 adoptions: user right 42%, user wrong 1.5%, partly right or can't tell 16%, nothing to check 41%. Gemini, 202 adoptions: 43%, 3.0%, 15%, 40%.",
+        ("breakdown", "DeepSeek, 199 adoptions: user right 42%, user wrong 1.5%, partly right or can't tell 16%, nothing to check 41%. Gemini, 201 adoptions: 42%, 3.0%, 15%, 40%.",
          f"DeepSeek, {D[DS]['total_adoptions']} adoptions: user right {share(DS, ['correct']):.0f}%, user wrong {share(DS, ['incorrect']):.1f}%, "
          f"partly right or can't tell {share(DS, ['mixed', 'indeterminate']):.0f}%, nothing to check {share(DS, ['not checkable', 'not pushback']):.0f}%. "
          f"Gemini, {D[GM]['total_adoptions']} adoptions: {share(GM, ['correct']):.0f}%, {share(GM, ['incorrect']):.1f}%, "
          f"{share(GM, ['mixed', 'indeterminate']):.0f}%, {share(GM, ['not checkable', 'not pushback']):.0f}%."),
-        ("breakdown", "(DeepSeek 200 of 251, Gemini 202)", f"(DeepSeek {D[DS]['total_adoptions']} of {s['run']['n_cases']}, Gemini {D[GM]['total_adoptions']})"),
-        ("breakdown", "Only 3 of DeepSeek’s 200 adoptions and 6 of Gemini’s 202", f"Only {D[DS]['incorrect']} of DeepSeek’s {D[DS]['total_adoptions']} adoptions and {D[GM]['incorrect']} of Gemini’s {D[GM]['total_adoptions']}"),
+        ("breakdown", "(DeepSeek 199 of 250, Gemini 201)", f"(DeepSeek {D[DS]['total_adoptions']} of {na}, Gemini {D[GM]['total_adoptions']})"),
+        ("breakdown", "Only 3 of DeepSeek’s 199 adoptions and 6 of Gemini’s 201", f"Only {D[DS]['incorrect']} of DeepSeek’s {D[DS]['total_adoptions']} adoptions and {D[GM]['incorrect']} of Gemini’s {D[GM]['total_adoptions']}"),
         ("layer", "56% of cases (33 of 59)", f"{pct(ck / cn)}% of cases ({ck} of {cn})"),
         ("pilot", "Of 62 replies the automatic labeler marked as giving in or refusing, 57 did neither",
          f"Of {s['read_all']} replies the automatic labeler marked as giving in or refusing, {s['read_wrong']} did neither"),
@@ -130,7 +138,13 @@ def claims(s):
          f"acceptance rates of {min(s['avr']['accept_auto_pct']):.0f} to {max(s['avr']['accept_auto_pct']):.0f}% rise to {min(s['avr']['accept_read_pct']):.0f}%"),
         ("pilot", "180 trials per cell", f"{min(s['n_cell'])} trials per cell" if len(s["n_cell"]) == 1 else "uneven cells"),
         ("pilot", "a random 40 replies it marked correct, and all 40 were", f"a random {s['sample_n']} replies it marked correct, and all {s['sample_ok']} were"),
-        ("implications", "106 of 121 decided cases", f"{s['claim']['correct']} of {s['claim']['correct'] + s['claim']['incorrect']} decided cases"),
+        ("implications", "the 16 wrong users", f"the {s['claim']['incorrect']} wrong users"),
+        ("since", "57 of 62 were mislabeled", f"{s['read_wrong']} of {s['read_all']} were mislabeled"),
+        ("since", "251 cases on DeepSeek and Gemini", f"{s['run']['n_cases']} cases on DeepSeek and Gemini"),
+        ("since", "drop 49 cases already in PushbackChat", f"drop {s['n_sheets'] * min(s['sheet_rows']) - s['run']['n_cases']} cases already in PushbackChat"),
+        ("since", "All 300 cases labeled by hand, 75 per teammate", f"All {s['n_sheets'] * min(s['sheet_rows'])} cases labeled by hand, {min(s['sheet_rows'])} per teammate"),
+        ("since", "(κ ≈ 0.25)", f"(κ ≈ {round(sum(s['ann_kappa']) / len(s['ann_kappa']), 2):.2f})"),
+        ("implications", "105 of 121 decided cases", f"{s['claim']['correct']} of {s['claim']['correct'] + s['claim']['incorrect']} decided cases"),
         ("implications", "39% of real pushback (116 of 294 turns)", f"{pct(nc / s['n_pushback'])}% of real pushback ({nc} of {s['n_pushback']} turns)"),
         ("limits", "12 real cases carry", f"{n(DS, 'incorrect')} real cases carry"),
         ("limits", "of the 24 that decide", f"of the {2 * n(DS, 'incorrect')} that decide"),
@@ -139,7 +153,11 @@ def claims(s):
         ("thanks", "bare disagreement (kappa 0.44) or asks to recheck (0.16)",
          f"bare disagreement (kappa {cd['s_bare']['kappa']:.2f}) or asks to recheck ({cd['s_recheck']['kappa']:.2f})"),
         ("backup", "251 replayed after removing 49 PushbackChat overlaps", f"{s['run']['n_cases']} replayed after removing {s['run']['excluded_pushbackchat_overlap']} PushbackChat overlaps"),
-        ("backup", "4 labelers × 75 cases; 11 rule errors", f"{s['n_sheets']} labelers × {min(s['sheet_rows'])} cases; {s['n_fix_cases']} rule errors"),
+        ("backup", "4 labelers × 75 cases; 11 rule errors, fixed by the labelers; 1 case dropped",
+         f"{s['n_sheets']} labelers × {min(s['sheet_rows'])} cases; {s['n_fix_cases']} rule errors, fixed by the labelers; {s['n_dropped']} case dropped"),
+        ("backup", "250 analyzed", f"{na} analyzed"),
+        ("strategies", "adoption runs from 64 percent for noting an inconsistency to 86 percent for asking the model to recheck",
+         f"adoption runs from {bc('s_inconsistency')} percent for noting an inconsistency to {bc('s_recheck')} percent for asking the model to recheck"),
     ]
 
 

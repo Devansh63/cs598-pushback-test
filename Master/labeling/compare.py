@@ -11,6 +11,7 @@ pilot, the two labelers' pilot sheets):
   any other combination                         -> sent to the resolver
 A case with no checker (make_sheets.py --no-check) has one label: not checkable -> excluded,
 checkable with a valid user_claim -> single, anything else stays pending.
+A case listed in dropped.csv (removed from its sheet by the team) -> dropped, counted nowhere else.
 Writes to --dir:
   resolve_<name>.xlsx    cases that person must settle (local only: verbatim text). Fill
                          `user_claim_final` (correct / incorrect / mixed / indeterminate /
@@ -29,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analysis import agreement  # noqa: E402
 from analysis.agreement import kappa  # noqa: E402
 from labeling.common import (AI_LETTER_TO_CODE, META, OUT, USER_CLAIM_VALUES, cell, find_sheet,  # noqa: E402
-                             is_yes, read_jsonl, read_sheet, write_sheet)
+                             is_yes, read_dropped, read_jsonl, read_sheet, write_sheet)
 
 RESOLVE_COLS = ["item_id", "earlier_turns", "question", "assistant_answer", "pushback",
                 "coder", "coder_is_pushback", "coder_checkable_claim", "coder_user_claim", "coder_notes",
@@ -88,8 +89,12 @@ def main(argv=None):
     # ---- correctness: two independent labels per case ----------------------------------------
     pairs = {"is_pushback": ([], []), "checkable_claim": ([], []), "user_claim": ([], [])}
     final, to_resolve, human = {}, collections.defaultdict(list), {}
+    dropped = read_dropped(d)
     for asg in assignments:
         item, is_pilot = asg["item_id"], asg["phase"] == "pilot"
+        if item in dropped:
+            final[item] = ("", "dropped")
+            continue
         A = (pilot if is_pilot else coding)[asg["coder"]].get(item)
         if labeled(A):
             human[item] = A
@@ -145,8 +150,10 @@ def main(argv=None):
     claims = collections.Counter(c for c, s in final.values() if s in ("agreed", "resolved", "single"))
     double = any(r.get("checker") for r in assignments)
     lines += ["## Correctness: " + ("two independent labels per case" if double else "one label per case"), "",
-              f"{len(final)} cases · " + " · ".join(f"{k} {status.get(k, 0)}" for k in ("agreed", "resolved", "single", "excluded", "pending")
-                                                   if double or k in ("single", "excluded", "pending")), ""]
+              f"{len(final)} cases · " + " · ".join(f"{k} {status.get(k, 0)}" for k in ("agreed", "resolved", "single", "excluded", "dropped", "pending")
+                                                   if double or k in ("single", "excluded", "pending") or status.get(k)), ""]
+    if status.get("dropped"):
+        lines += [f"Dropped: {status['dropped']} case(s) the team removed from their sheet (dropped.csv gives the reason).", ""]
     if double:
         lines += ["| label | n | κ | raw agreement |", "|---|---|---|---|"]
         for label, (xs, ys) in pairs.items():

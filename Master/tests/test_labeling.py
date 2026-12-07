@@ -201,3 +201,50 @@ def test_apply_fixes_is_logged_idempotent_and_refuses_drift(tmp_path):
     with pytest.raises(SystemExit):                                               # sheet changed since the fix was logged
         apply_fixes.main(args)
     assert read_sheet(out / "coding_la.xlsx")[1][0]["checkable_claim"] == "0"    # nothing written
+
+
+def test_dropped_case_is_accounted_for_not_an_error(tmp_path, capsys):
+    from labeling.common import DROPPED_COLS
+    four = ["la", "lb", "lc", "ld"]
+    out, meta = build(tmp_path, "--coders", *four, "--no-check", n=12)
+    manifest.main(["--dir", str(out)])
+    for c in four:
+        fill(out, f"coding_{c}", label)
+    cols, rs = read_sheet(out / "coding_la.xlsx")
+    gone = rs[0]["item_id"]
+    write_sheet(out / "coding_la.xlsx", cols, rs[1:])                     # the team removes a case
+    with pytest.raises(SystemExit):                                      # unrecorded: an error
+        manifest.main(["--dir", str(out), "--check"])
+    write_sheet(out / "dropped.csv", DROPPED_COLS, [{"sheet": "coding_la.xlsx", "item_id": gone,
+                                                     "reason": "question made no sense", "decided_by": "team", "date": "2026-12-05"}])
+    capsys.readouterr()
+    assert manifest.main(["--dir", str(out), "--check"]) == 0
+    assert "1 dropped by the team" in capsys.readouterr().out
+    cols_b, rs_b = read_sheet(out / "coding_lb.xlsx")
+    write_sheet(out / "coding_lb.xlsx", cols_b, rs_b[1:])
+    with pytest.raises(SystemExit):                                      # a second, unlisted removal still fails
+        manifest.main(["--dir", str(out), "--check"])
+    fill(out, "coding_lb", label)
+    final, _ = compare.main(["--dir", str(out), "--meta", str(meta)])
+    assert final[gone] == ("", "dropped")
+    assert "dropped 1" in (out / "summary.md").read_text()
+
+
+def test_diff_sheets_records_label_changes_without_text(tmp_path):
+    from labeling import diff_sheets
+    out, _ = build(tmp_path, "--coders", "la", "lb", "--no-check", n=4)
+    fill(out, "coding_la", label)
+    old = tmp_path / "old"
+    old.mkdir()
+    for p in out.glob("coding_*.xlsx"):
+        (old / p.name).write_bytes(p.read_bytes())
+    cols, rs = read_sheet(out / "coding_la.xlsx")
+    rs[0]["user_claim"], rs[0]["notes"] = "correct", "the user said: wrong really 0"
+    write_sheet(out / "coding_la.xlsx", cols, rs[:1])                     # one label changed, one row removed
+    edits = tmp_path / "edits.csv"
+    rows = diff_sheets.main([str(old), str(out), "--out", str(edits)])
+    got = {(r["item_id"], r["column"]): (r["before"], r["after"]) for r in rows}
+    assert got[(rs[0]["item_id"], "user_claim")] == ("incorrect", "correct")
+    assert got[(rs[0]["item_id"], "notes")][1] in ("text", "edited text")
+    assert got[(rs[1]["item_id"], "(row)")] == ("present", "removed")
+    assert "wrong really" not in edits.read_text()

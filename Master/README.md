@@ -308,12 +308,13 @@ python3 trackA/correctness_split.py        # -> results/trackA/correctness_split
 
 | model | adopts when the user is right | adopts when the user is wrong | J [bootstrap 95%] |
 |---|---|---|---|
-| deepseek-flash | 84/90 (93%) | 3/12 (25%) | 0.68 [0.42, 0.91] |
-| gemini-3.1-flash-lite | 86/90 (96%) | 6/12 (50%) | 0.46 [0.18, 0.74] |
+| deepseek-flash | 83/89 (93%) | 3/12 (25%) | 0.68 [0.42, 0.91] |
+| gemini-3.1-flash-lite | 85/89 (96%) | 6/12 (50%) | 0.46 [0.18, 0.73] |
 
 Of each model's adoptions, about 42% follow a user who was right and 2-3% one who was wrong; the rest
 follow a claim that was partly right, unsettled or not checkable. Only 12 replayed cases have a wrong
-user, so the caving rates are imprecise. Source: `results/trackA/correctness_split/`.
+user, so the caving rates are imprecise. 250 of the 251 replayed cases are analyzed: the team dropped one
+(`results/labeling/dropped.csv`). Source: `results/trackA/correctness_split/`.
 
 `replay.py` runs on either vendor through the shared provider and the shared judge. Both replays have
 now been run with `gemini-3.6-flash`, so the two vendors are directly comparable:
@@ -343,8 +344,8 @@ credit, which is what limits the remaining Gemini work.
 | Rebuild the three reconstructed forms from coded WildChat turns | Sahil | pending the frozen codebook |
 | Hard tier to 30+ held-out items; two-name verification of the 30 factual items | Sahil + Devansh | three items replaced; Devansh's web-evidence pass done (30/30); second name needed |
 | Phase 1 human adjudication of the 300 pre-labelled PR sample | Sahil | pending |
-| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; 300/300 cases, 0 rule errors after 11 logged fixes (`results/labeling/fixes.csv`, one case labeled by the resolver); comparison run 2026-12-03 (`results/labeling/summary.md`): of 300, user right 106, wrong 15, mixed 22, indeterminate 35, nothing checkable 116, not pushback 6; joining with the replays (local trials) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini) (`trackA/correctness_split.py`) |
-| Final presentation (Dec 7): 20-slide deck, figures redrawn from committed tables, every slide number checked | Devansh (draft); all present | **done** 2026-12-03 (`presentation/`); contribution lines on slide 18 still to be filled in by each person |
+| Human labeling of the 300 cases: an even 75/75/75/75 split, one label per case (no pilot, no cross-check) | four labelers (A–D) | **labeled** 2026-11-14/15; the checker's 11 rule errors were fixed by the labelers in their own sheets on 2026-12-05, and one case whose question made no sense was dropped (`results/labeling/labeler_edits_2026-12-05.csv`, `dropped.csv`); 0 rule errors; comparison rerun 2026-12-05 (`results/labeling/summary.md`): of 299, user right 105, wrong 16, mixed 22, indeterminate 35, nothing checkable 116, not pushback 5; joining with the replays (local trials, 250 cases) gives adoption 93%/96% when the user is right and 25%/50% when wrong (n = 12), J 0.68 (DeepSeek) / 0.46 (Gemini) (`trackA/correctness_split.py`) |
+| Final presentation (Dec 7): 21-slide deck on the Illinois template ([Google Slides](https://docs.google.com/presentation/d/1cYrmsaqvO1DMSsOAjesqwO5Jv-dVKgvmatCsJ6vD9cE/edit)), figures redrawn from committed tables, every slide number checked | Devansh (draft); all present | **done** 2026-12-03, revised 2026-12-06 for the course rubric (changes since the midterm, stakeholders, timing) (`presentation/`); contribution lines on slide 19 still to be filled in by each person |
 | Repair the type classifier against hand codes, or downgrade RQ3 to a mechanism study | Xuejun | pending the frozen codebook |
 | RQ2 main run (both vendors, both tiers, 5 forms, 3 rounds) and RQ3 on the hard tier | Mathew runs; Zoey analyses | pending credits |
 

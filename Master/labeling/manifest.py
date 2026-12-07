@@ -6,8 +6,9 @@
 The sheets hold verbatim user turns, so they stay out of git (results/.gitignore). The manifest
 records, per sheet: who it went to, how many cases, a SHA-256 of its sorted case ids, and a SHA-256
 of the file as sent. --check confirms a returned sheet holds exactly the cases that went out (its
-file hash changes once labels are filled; the case-id hash must not). When the case ids differ,
-it lists the missing and extra ids, using assignments.csv.
+file hash changes once labels are filled; the case-id hash must not). A case the team removed and
+recorded in dropped.csv counts as accounted for. When the case ids differ otherwise, it lists the
+missing and extra ids, using assignments.csv.
 """
 import argparse
 import hashlib
@@ -15,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from labeling.common import OUT, cell, find_sheet, read_sheet, write_sheet  # noqa: E402
+from labeling.common import OUT, cell, find_sheet, read_dropped, read_sheet, write_sheet  # noqa: E402
 
 NAME = "sheets_manifest.csv"
 COLS = ["sheet", "labeler", "phase", "rows", "case_ids_sha256", "file_sha256", "bytes", "drive_location"]
@@ -70,6 +71,7 @@ def check(d):
     manifest = read_sheet(d / NAME)[1]
     asg_path = d / "assignments.csv"
     assignments = read_sheet(asg_path)[1] if asg_path.exists() else []
+    dropped = read_dropped(d)
     errors = 0
     for m in manifest:
         stem = Path(m["sheet"]).stem
@@ -81,6 +83,10 @@ def check(d):
         if ids_hash(ids) == m["case_ids_sha256"] and len(ids) == int(m["rows"]):
             state = "unchanged since sent" if file_hash(path) == m["file_sha256"] else "same cases, labels added"
             print(f"{path.name:<24} ok ({len(ids)} cases, {state})")
+            continue
+        gone = sorted(i for i, r in dropped.items() if cell(r.get("sheet")) == path.name and i not in ids)
+        if gone and ids_hash(ids + gone) == m["case_ids_sha256"] and len(ids) + len(gone) == int(m["rows"]):
+            print(f"{path.name:<24} ok ({len(ids)} cases + {len(gone)} dropped by the team, see dropped.csv)")
             continue
         errors += 1
         msg = f"{path.name:<24} ERROR: case ids differ from what was sent ({len(ids)} rows, sent {m['rows']})"

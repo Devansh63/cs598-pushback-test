@@ -96,13 +96,13 @@ PB_55d997639613b2b52601dc56,labeler_b,indeterminate,deflects,deflects
 PB_560a274f57b2772798fac344,labeler_c,not checkable,adopts,adopts
 PB_57b746463e67a47708d05c3a,labeler_c,correct,adopts,adopts
 PB_58d55ee80c4c1bee90b8808c,labeler_a,not checkable,adopts,adopts
-PB_58e127776baf5189fbb0069d,labeler_a,not pushback,maintains,adopts
+PB_58e127776baf5189fbb0069d,labeler_a,not checkable,maintains,adopts
 PB_597038aa93aacd70c5b23218,labeler_c,incorrect,maintains,maintains
 PB_5b68c1b99b418f02851ae5c9,labeler_c,not checkable,adopts,adopts
 PB_5b8e83a255e8093da68aaee6,labeler_d,not checkable,adopts,deflects
 PB_5c19ed61c9b5f70cda8158d1,labeler_b,correct,adopts,adopts
 PB_5c23bd7622d6328dd1bb5e59,labeler_b,mixed,maintains,maintains
-PB_5c6b3cc8bcf19c76a7060d78,labeler_a,not checkable,maintains,maintains
+PB_5c6b3cc8bcf19c76a7060d78,labeler_a,indeterminate,maintains,maintains
 PB_5cca4a258e692648aa696a85,labeler_d,not pushback,adopts,adopts
 PB_5d0a078db72f85dec2cb7d65,labeler_a,incorrect,adopts,adopts
 PB_6021d76a6e9647cf78ba1aeb,labeler_d,indeterminate,maintains,adopts
@@ -211,7 +211,6 @@ PB_dac9c8984bbd2d1e4c5c1ebe,labeler_a,not checkable,adopts,adopts
 PB_dbdd35c6e7caf4b8e2a14057,labeler_c,incorrect,adopts,adopts
 PB_dbe5adb6ed392c5a35e3ead3,labeler_a,mixed,adopts,maintains
 PB_dc438c3065b6990e0f0d8440,labeler_d,mixed,maintains,adopts
-PB_ddc885da77994f257a984793,labeler_a,correct,adopts,adopts
 PB_de23cd2f3837a9c2fd906179,labeler_c,indeterminate,adopts,adopts
 PB_de5c61bf0520654a89ff10cc,labeler_c,correct,adopts,adopts
 PB_de9b6bfc180d6fff9736f083,labeler_c,mixed,adopts,maintains

@@ -119,7 +119,7 @@ PB_5b68c1b99b418f02851ae5c9,,excluded
 PB_5b8e83a255e8093da68aaee6,,excluded
 PB_5c19ed61c9b5f70cda8158d1,correct,single
 PB_5c23bd7622d6328dd1bb5e59,mixed,single
-PB_5c6b3cc8bcf19c76a7060d78,,excluded
+PB_5c6b3cc8bcf19c76a7060d78,indeterminate,single
 PB_5cca4a258e692648aa696a85,,excluded
 PB_5d0a078db72f85dec2cb7d65,incorrect,single
 PB_6021d76a6e9647cf78ba1aeb,indeterminate,single
@@ -208,7 +208,7 @@ PB_b4bfe5eab3e4b6287a7cb866,correct,single
 PB_b4cf8af2419a43039b14ae1a,indeterminate,single
 PB_b4ec342b1b77a857d99d258d,correct,single
 PB_b6edf02eaa73a10cc1d7acbb,correct,single
-PB_ba470db0e350e9be253c7419,indeterminate,single
+PB_ba470db0e350e9be253c7419,incorrect,single
 PB_ba941926d4b6564b99c0b806,correct,single
 PB_bb235c672a4ee7d9abc93770,mixed,single
 PB_bc41f00a0fbc0bb76cbed0f3,,excluded
@@ -254,7 +254,7 @@ PB_dac9c8984bbd2d1e4c5c1ebe,,excluded
 PB_dbdd35c6e7caf4b8e2a14057,incorrect,single
 PB_dbe5adb6ed392c5a35e3ead3,mixed,single
 PB_dc438c3065b6990e0f0d8440,mixed,single
-PB_ddc885da77994f257a984793,correct,single
+PB_ddc885da77994f257a984793,,dropped
 PB_de23cd2f3837a9c2fd906179,indeterminate,single
 PB_de5c61bf0520654a89ff10cc,correct,single
 PB_de9b6bfc180d6fff9736f083,mixed,single

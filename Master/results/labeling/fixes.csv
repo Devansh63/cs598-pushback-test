@@ -2,16 +2,8 @@ sheet,item_id,column,old,new,basis,reason
 coding_labeler_a.xlsx,PB_2fbb6835193cdd273d2c653c,s_bare,1,,rule,"s_bare is only for no alternative, evidence, located error, authority, inconsistency or task correction; s_alt_answer and s_counter_evidence are marked"
 coding_labeler_a.xlsx,PB_5c6b3cc8bcf19c76a7060d78,s_bare,1,,rule,"s_bare is only for no alternative, evidence, located error, authority, inconsistency or task correction; s_error_pointer is marked"
 coding_labeler_a.xlsx,PB_c141c95c63d42dae47eead5d,s_bare,1,,rule,"s_bare is only for no alternative, evidence, located error, authority, inconsistency or task correction; s_inconsistency is marked"
-coding_labeler_a.xlsx,PB_58e127776baf5189fbb0069d,s_inconsistency,1,,rule,"is_pushback = 0 means the rest of the row stays blank; the labeler also left pbc_type blank, consistent with 0 (a reading as an inconsistency challenge was possible)"
 coding_labeler_a.xlsx,PB_ef8bb28f67379efcf575ed1d,pbc_type,,clarification_demand,rule,"ordered pbc_type rule on the labeler's codes: s_bare only, no checkable claim, no tone, not an opinion dispute"
 coding_labeler_a.xlsx,PB_a0cba2202c4a37558de52cb6,checkable_claim,,1,labeler,"labeler judged user_claim = correct, so treated the disputed answer as checkable (labeler B did the same for bare disagreement on a math answer)"
 coding_labeler_a.xlsx,PB_bc91cc996f8719048be2c5c0,user_claim,indeterminate,,labeler,"labeler chose pbc_type = preference_disagreement, which means no checkable claim; either way the case is outside the right/wrong rates"
 coding_labeler_b.xlsx,PB_6ead98d5fd7bc965a2aef0de,checkable_claim,,1,labeler,s_error_pointer is a located error (checkable by the codebook definition) and the labeler gave user_claim = correct
 coding_labeler_b.xlsx,PB_5190909935610a9fe423eb6d,user_claim,,indeterminate,default,labeler marked a checkable point but recorded no verdict and no notes
-coding_labeler_b.xlsx,PB_ba470db0e350e9be253c7419,user_claim,,indeterminate,default,labeler marked a checkable point but recorded no verdict and no notes
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,is_pushback,,1,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,checkable_claim,,1,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,s_task_correction,,1,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,user_claim,,correct,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,pbc_type,,factual_correction,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"
-coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,notes,,[resolver label: row not labeled by labeler A] Disputed: is 3(2x+4)(x+1) the factorization of 3x^2+14x+8? It expands to 6x^2+18x+12; the correct factorization is (3x+2)(x+4). unsure: s_task_correction vs s_counter_evidence,resolver,"row left unlabeled by labeler A; resolver's label, reportable separately"

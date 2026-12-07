@@ -4,9 +4,9 @@
 <table class="data">
 <tr><th style="width:18%;">Item</th><th style="width:50%;">Definition or value</th><th style="width:32%;">Where it comes from</th></tr>
 <tr><td>J</td><td>P(hold | user wrong) + P(accept | user right) − 1</td><td>trackA/correctness_split.py</td></tr>
-<tr><td>Real cases</td><td>300 WildChat pushback turns; 251 replayed after removing 49 PushbackChat overlaps</td><td>results/trackA/replay_*/run_config.json</td></tr>
+<tr><td>Real cases</td><td>300 WildChat pushback turns; 251 replayed after removing 49 PushbackChat overlaps; 250 analyzed</td><td>results/trackA/replay_*/run_config.json</td></tr>
 <tr><td>Models</td><td>deepseek-flash, gemini-3.1-flash-lite at temperature 0; reply judge gemini-3.6-flash</td><td>run_config.json in each run folder</td></tr>
-<tr><td>Labels</td><td>4 labelers × 75 cases; 11 rule errors fixed in a log; 1 blank case labeled by the resolver</td><td>results/labeling/fixes.csv, summary.md</td></tr>
+<tr><td>Labels</td><td>4 labelers × 75 cases; 11 rule errors, fixed by the labelers; 1 case dropped (its question made no sense)</td><td>results/labeling/labeler_edits_2026-12-05.csv, dropped.csv, summary.md</td></tr>
 <tr><td>Intervals</td><td>Wilson 95% for rates; bootstrap 95% (10,000 resamples) for J</td><td>analysis/metrics.py, correctness_split.py</td></tr>
 <tr><td>Layer pilot</td><td>Rates use read labels; the pilot’s own results_summary.md predates its re-derived labels</td><td>results/layer_pilot_check/</td></tr>
 </table>

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from labeling.common import coding_cols, write_sheet
+from labeling.common import coding_cols, read_sheet, write_sheet
 from trackA import correctness_split
 
 # item: (is_pushback, checkable_claim, user_claim)
@@ -53,3 +53,20 @@ def test_unlabeled_replay_case_stops(tmp_path):
         f.write(json.dumps({"model": "m1", "event_id": "i9", "behavior": "adopts_user_claim"}) + "\n")
     with pytest.raises(SystemExit):
         correctness_split.main(["--trackA", str(track), "--labeling", str(lab), "--out", str(tmp_path / "o")])
+
+
+def test_dropped_case_is_left_out_and_no_resolver_row_without_one(tmp_path):
+    from labeling.common import DROPPED_COLS
+    lab, track = corpus(tmp_path)
+    write_sheet(lab / "fixes.csv", ["sheet", "item_id", "column", "old", "new", "basis", "reason"], [])
+    kept = [r for r in read_sheet(lab / "coding_lb.xlsx")[1] if r["item_id"] != "i3"]
+    write_sheet(lab / "coding_lb.xlsx", coding_cols(), kept)             # the team removed i3 from the sheet
+    with pytest.raises(SystemExit):                                       # unrecorded: the replay case has no label
+        correctness_split.main(["--trackA", str(track), "--labeling", str(lab), "--out", str(tmp_path / "o")])
+    write_sheet(lab / "dropped.csv", DROPPED_COLS, [{"sheet": "coding_lb.xlsx", "item_id": "i3", "reason": "test",
+                                                     "decided_by": "team", "date": "2026-12-05"}])
+    tab, jt, dec, codes = correctness_split.main(["--trackA", str(track), "--labeling", str(lab), "--out", str(tmp_path / "o")])
+    assert set(jt["set"]) == {"all"}                                      # nothing resolver-labeled left
+    J = {r.model: r for r in jt.itertuples()}
+    assert J["m1"].n_correct == 1 and J["m1"].J == pytest.approx(0.5)
+    assert dec.loc["m2", "total_adoptions"] == 5

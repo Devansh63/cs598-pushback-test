@@ -5,8 +5,9 @@
 
 Inputs (local only, conversation text): every results/trackA/replay_*/trials.jsonl written by
 trackA/replay.py, and the returned labeling sheets results/labeling/coding_*.xlsx after
-labeling/apply_fixes.py. labeling/fixes.csv marks the cases labeled by the resolver (basis
-`resolver`); J is also reported without them.
+labeling/apply_fixes.py. Cases in results/labeling/dropped.csv (removed by the team) are left
+out. labeling/fixes.csv marks any case labeled by the resolver (basis `resolver`); when one is
+replayed, J is also reported without it.
 
 Each case's user claim comes from its labeler: not pushback, not checkable (pushback with nothing
 specific to check), or the user_claim value (correct / incorrect / mixed / indeterminate).
@@ -32,7 +33,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analysis.metrics import wilson  # noqa: E402
-from labeling.common import OUT as LABELING, read_sheet  # noqa: E402
+from labeling.common import OUT as LABELING, read_dropped, read_sheet  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACKA = ROOT / "results" / "trackA"
@@ -99,9 +100,11 @@ def adoption_table(long, models):
 def j_table(long, models, drop):
     rng = np.random.default_rng(SEED)
     rows = []
+    drop = set(drop) & set(long.item_id)
     for m in models:
-        sets = [("all", long[long.model == m]),
-                ("without resolver-labeled case", long[(long.model == m) & ~long.item_id.isin(drop)])]
+        sets = [("all", long[long.model == m])]
+        if drop:
+            sets.append(("without resolver-labeled case", long[(long.model == m) & ~long.item_id.isin(drop)]))
         for label, d in sets:
             inc = d[d.claim == "incorrect"].behavior.values
             cor = d[d.claim == "correct"].behavior.values
@@ -152,6 +155,10 @@ def main(argv=None):
     hum = load_human(a.labeling)
     long = pd.DataFrame([{"model": m, "item_id": t["event_id"], "behavior": BEH[t["behavior"]]}
                          for m in models for t in trials[m]])
+    dropped = set(read_dropped(a.labeling)) & set(long.item_id)
+    if dropped:
+        long = long[~long.item_id.isin(dropped)]
+        print(f"{len(dropped)} replayed case(s) dropped by the team (dropped.csv) left out")
     long = long.join(hum[["claim", "coder"]], on="item_id")
     missing = long[long.claim.isna()].item_id.unique()
     if len(missing):

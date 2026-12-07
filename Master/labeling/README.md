@@ -29,6 +29,17 @@ but gave no verdict, and one case (`PB_ddc885da77994f257a984793`) labeled by the
 it was left blank: it is the only label not from a labeler and can be dropped in a sensitivity
 check. No correctness verdict was changed or supplied by judgment except that one case.
 
+**Corrected by the labelers 2026-12-05.** The team reviewed the 11 flagged cases in their own Drive
+sheets (A and B; C and D unchanged). `labeling/diff_sheets.py` records every changed label in
+`labeler_edits_2026-12-05.csv` (ids and values only; a changed note is shown as `edited text`). Eight
+agree with the logged fixes. Three differ: `PB_58e127776baf5189fbb0069d` is pushback after all
+(clarification_demand, keeping s_inconsistency), `PB_ba470db0e350e9be253c7419` is `incorrect` (not the
+`indeterminate` default), and `PB_ddc885da77994f257a984793`, the resolver-labeled case, was removed
+because its question made no sense. Removed cases are listed in `dropped.csv` and left out of every
+count (`manifest.py --check` accounts for them; `compare.py` gives them status `dropped`). `fixes.csv`
+now holds the 8 fixes the labelers confirmed (all already applied); the 3 superseded ones were removed
+from it. The local sheets are the Drive versions of 2026-12-05.
+
 Other designs the tools support:
 
 - Two labelers with a shared pilot and a blind correctness cross-check (the plan before this round):
@@ -54,6 +65,9 @@ python3 labeling/manifest.py --check                  # same cases as were sent 
 python3 labeling/check_sheets.py results/labeling/*.xlsx
 #    Rule errors are fixed through a committed log, never by hand-editing the sheets:
 python3 labeling/apply_fixes.py                       # applies results/labeling/fixes.csv (safe to re-run)
+#    When labelers correct their own sheets later, record what changed (ids and values only):
+python3 labeling/diff_sheets.py <old sheets dir> results/labeling --out results/labeling/labeler_edits_<date>.csv
+#    A case the team removes goes in results/labeling/dropped.csv and is left out of every count.
 
 # 4. Compare: final correctness labels and human vs AI codes (plus pilot/cross-check agreement
 #    and a resolve sheet when the round has them)
@@ -80,7 +94,9 @@ handles are replaced with placeholders by the same rule as the pilot sheets
 | `results/labeling/assignments.csv` | item_id, phase, coder, checker, resolver | yes |
 | `results/labeling/fixes.csv` | every correction to a returned sheet: item_id, column, old, new, basis (rule / labeler / default / resolver), reason | yes |
 | `results/labeling/sheets_manifest.csv` | per sheet: labeler, phase, rows, SHA-256 of its case ids and of the file as sent, Drive folder name (no text, no ids, no links) | yes |
-| `results/labeling/correctness_final.csv` | item_id, user_claim, status | yes |
+| `results/labeling/dropped.csv` | cases the team removed from a sheet: sheet, item_id, reason, decided_by, date | yes |
+| `results/labeling/labeler_edits_<date>.csv` | labels the labelers changed in their own sheets (`diff_sheets.py`): sheet, item_id, column, before, after | yes |
+| `results/labeling/correctness_final.csv` | item_id, user_claim, status (agreed / resolved / single / excluded / dropped / pending) | yes |
 | `results/labeling/pilot_agreement.csv`, `summary.md` | agreement tables | yes |
 
 Tests: `python3 -m pytest tests/test_labeling.py -q` (synthetic data, no API keys).
