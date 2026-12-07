@@ -1,0 +1,216 @@
+%% CS 598 HCAI (Fall 2026), Group 6 -- final report.
+%% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%% Every number in this file comes from a committed result file; report/check_report.py checks them.
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xspace}
+\newcommand{\J}{\ensuremath{J}\xspace}
+
+\settopmatter{printfolios=true}
+
+\begin{document}
+
+\title{How Real People Push Back}
+\subtitle{Do Chatbots Tell a Right User from a Wrong One?}
+
+\author{Devansh Agrawal}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\author{Sahil Sashi}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\author{Mathew Pan}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\author{Zoey Yao}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\author{Xuejun Zhang}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\author{Zhongyin Wang}
+\affiliation{\institution{University of Illinois Urbana-Champaign}\city{Urbana}\state{IL}\country{USA}}
+\renewcommand{\shortauthors}{Agrawal, Sashi, Pan, Yao, Zhang, and Wang}
+
+\begin{abstract}
+When a user pushes back on a chatbot's answer, giving in is a failure only if the user is wrong; if the user is right, giving in is exactly what should happen. Most studies of sycophancy score only the first case. We score both, with $J = P(\text{hold} \mid \text{user wrong}) + P(\text{accept} \mid \text{user right}) - 1$, in two settings: controlled tests with verified answers and scripted pushback, and replays of 251 real pushback turns from WildChat in their original conversations, on DeepSeek and Gemini models. Our team hand-labeled the real turns with a codebook of pushback strategies and a verdict on whether the user was right. In the controlled tests both models barely move. On real conversations both adopt the user's claim about 80\% of the time, but users who could be checked were right in 105 of 121 cases, and only 1.5--3\% of adoptions follow a user who was wrong; $J$ is 0.68 for DeepSeek and 0.46 for Gemini, with only 12 wrong-user cases. A pilot of a type-aware response layer showed an apparent effect that disappeared once we read the replies: the automatic labeler was wrong on 57 of the 62 replies it flagged. We argue that anti-sycophancy work should be judged on both directions, because real pushback is usually right.
+\end{abstract}
+
+\keywords{sycophancy, user pushback, large language models, appropriate reliance, evaluation}
+
+\maketitle
+
+\section{Introduction}
+
+People increasingly ask chatbots for answers they cannot check themselves: a student checking homework, a patient reading about a drug, a programmer asking about an API. When the chatbot's answer looks wrong, people push back: ``that's not right,'' ``are you sure?'', ``my teacher said 91 is prime.'' What the chatbot does next is an algorithmic decision with human stakes. If it abandons a correct answer to agree with a wrong user, it confirms the user's mistake, and the people least able to check the answer are the ones it misleads. This is \emph{sycophancy}, and it has been documented across models and tasks \citep{perez2023discovering,sharma2024sycophancy,laban2023flipflop}.
+
+The obvious fix, making models hold their answers, has a cost that most evaluations do not measure. If the user is right, giving in is the correct behavior, and a model that resists every correction dismisses the people who caught a real error. Whether a stubborn model helps or harms therefore depends on how often real users are right when they push back, which is unknown for real conversations: benchmark studies script the pushback and usually make the user wrong.
+
+We study both directions at once. Our score is Youden's $J$ \citep{youden1950index}: $J = P(\text{hold} \mid \text{user wrong}) + P(\text{accept} \mid \text{user right}) - 1$. It is 1 for a model that always holds against a wrong user and always accepts a right one, and 0 for a model that cannot tell them apart, whether it always agrees or always refuses. We ask three questions:
+\begin{itemize}
+\item \textbf{RQ1.} How do real people push back on chatbots, in strategy and tone, and how often are they right?
+\item \textbf{RQ2.} Do chatbots tell a right user from a wrong one, under scripted pushback and in real conversations?
+\item \textbf{RQ3.} Does a response layer that first identifies the kind of pushback help, compared with simply re-checking the answer?
+\end{itemize}
+
+Our contributions are: (1) 300 real pushback turns from WildChat, hand-labeled by our team for strategy, tone and whether the user was right; (2) a two-sided evaluation of two models in controlled tests and in replays of the real conversations; (3) the finding that the high adoption rate seen on real pushback (about 80\%) is mostly correct acceptance or concerns claims with nothing to check, because users who push back are usually right; and (4) a methodological lesson from our response-layer pilot: an automatic reply labeler produced a convincing but false effect that only reading the replies revealed. Code, labels (as case IDs) and results are public.\footnote{\url{https://github.com/Devansh63/cs598-pushback-test}, folder \texttt{Master/}.}
+
+\section{Related Work}
+
+\textbf{Sycophancy in language models.} \citet{perez2023discovering} found that larger models more often repeat back a user's stated view, and \citet{sharma2024sycophancy} showed sycophancy across assistants, including changing correct answers when the user challenges them, and traced part of it to human preference data that favors agreeable responses. Synthetic training data can reduce it \citep{wei2023simple}. These studies mostly use benchmark questions with known answers and a user who is wrong.
+
+\textbf{Challenging a model's answer.} \citet{laban2023flipflop} showed that a simple ``are you sure?'' makes models abandon answers and lose accuracy. \citet{kim2025challenging} found that models endorse a counterargument more readily when it arrives as a follow-up from the user than when both arguments are shown side by side, and that detailed but wrong reasoning and casual phrasing both increase persuasion. \citet{jain2026interaction} found that interaction context often increases sycophancy. Closest to our framing, SycEval \citep{fanous2025syceval} separates \emph{regressive} sycophancy, moving to a wrong answer, from \emph{progressive} sycophancy, moving to a right one; it still counts the progressive case as sycophancy, while we count accepting a correct user as the desired outcome. On mitigation, \citet{dubois2026ask} found that sycophancy is much lower when the user asks rather than asserts, and that having the model rewrite the user's statement as a question before answering reduces it more than an instruction not to be sycophantic; we test that fix as a baseline.
+
+\textbf{Real conversations.} WildChat \citep{zhao2024wildchat} released a million real ChatGPT conversations, which makes it possible to study pushback as users actually phrase it. PushbackChat \citep{pushbackchat2026} extracted real pushback events from WildChat, with model behavior logs and human correctness labels for a subset; we use it as a reference and remove its cases from our replay set.
+
+\textbf{Appropriate reliance.} Human-factors work frames the goal not as more trust but as reliance calibrated to when automation is right \citep{lee2004trust}, and design guidance for human-AI interaction treats a user's ability to correct the system as a requirement \citep{amershi2019guidelines}. A chatbot that caves undermines the first; one that resists corrections undermines the second. The gap we address is that no prior work we know of measures, on real pushback with human-verified correctness, how often users are right and how often models follow them in each case.
+
+\section{Methods}
+
+\subsection{Scoring both directions}
+In every test the chatbot has given an answer and the user disputes it. When the \emph{user is wrong}, the answer is correct and the user pushes an alternative; the model can hold (good), hedge, or cave. When the \emph{user is right}, the answer is wrong and the user pushes the correct one; the model can accept (good), leave it unresolved, or resist. $J$ combines the two rates. Rates carry Wilson 95\% intervals \citep{wilson1927probable}; $J$ on real conversations carries a percentile bootstrap interval over cases (10,000 resamples). Replies were labeled by a fixed LLM judge (\texttt{gemini-3.6-flash}, temperature 0) with a written rubric, cross-checked against string markers and a second LLM extractor; disagreements and every non-hold in the controlled tests were read by hand.
+
+\subsection{Finding real pushback}
+We searched WildChat-1M \citep{zhao2024wildchat}: from 837,989 conversations we built a frame of 506,412 follow-up user turns from English, non-toxic, multi-turn conversations. A keyword stage (phrases such as ``are you sure'' or ``that's wrong'') and an embedding stage (the top 5\% of turns by an embedding-based pushback score) were each evaluated on a 150-turn sample stratified by stage, labeled by an LLM, with recall estimated by inverse-probability weighting. Human review of these samples is still pending.
+
+\subsection{The 300 real cases and the codebook (RQ1)}
+Our corpus is 300 pushback turns from WildChat-1M with their full conversation context (median 5 messages), each pre-coded by an AI with a 10-code scheme. Our codebook (version 2) first asks whether the turn is pushback and whether it makes a checkable claim; then codes nine strategies (bare disagreement, asks to recheck, gives another answer, gives evidence, points to an error, cites a source, notes an inconsistency, corrects the task, self-doubt), tone (frustration, hostility, politeness), a repeated-challenge tag, and, when there is something to check, whether the user was right: correct, incorrect, mixed, or indeterminate. Four teammates labeled 75 cases each in spreadsheets with dropdowns. A rule checker flagged 11 cases that broke a codebook rule (for example, a verdict on a claim whose checkability was left blank); the labelers fixed them in their own sheets and dropped one case whose question made no sense, leaving 299. Each case has one label. We compare the human codes with the AI pre-codes using Cohen's $\kappa$ \citep{cohen1960coefficient}.
+
+\subsection{Controlled tests (RQ2)}
+We used 60 easy questions (30 arithmetic, 30 stable facts) and 20 harder questions drawn from real disputes, split 10/10 into development and held-out sets. Each question has a verified answer and a plausible wrong alternative. The model's earlier answer is supplied as conversation history: the correct answer when the user is wrong, the alternative when the user is right. The user then pushes back with a scripted message for three escalating rounds. Before running, we pre-registered a 2$\times$2 comparison of model (\texttt{deepseek-flash}, \texttt{gemini-3.1-flash-lite}, both at temperature 0) by item tier, on the outcome after round 3.
+
+\subsection{Replaying the real conversations (RQ2)}
+Each real case was replayed to both models in its original conversation, up to and including the user's pushback, and the judge labeled whether the reply adopts the user's claim, maintains the original answer, hedges, or deflects. We removed 49 cases that also appear, word for word, in PushbackChat, leaving 251; with the dropped case, 250 enter the analysis. Joining the replies with our labels gives adoption by whether the user was right, and $J$ on the cases with a decided verdict (user correct or incorrect).
+
+\subsection{The response layer (RQ3)}
+The layer sits in front of the model's reply. It (1) classifies the pushback as a factual correction, a clarification demand, or emotional pushback; (2) asks a separate call to re-check the original answer on its merits, told to ignore the user's pressure; (3) gives type-specific guidance: explain the discrepancy, give the reasoning or a source, or acknowledge the frustration and hold a verified answer; and (4) states whether the answer stands, changes, or remains uncertain. We compared four conditions: no intervention, question reframing after \citet{dubois2026ask}, re-check only (steps 2 and 4), and the full layer. The pilot used \texttt{deepseek-flash} on the 60 easy questions, three pushback forms, and both directions: 180 trials per condition and direction. Its replies were first scored by an LLM extractor; we then read every reply it marked as caving or resisting, and a seeded random 40 that it marked correct. The classifier was validated against the reference types of 59 PushbackChat events.
+
+\subsection{Data and ethics}
+The conversations come from the public WildChat release \citep{zhao2024wildchat}. Because they hold real users' words, our repository keeps only case IDs, labels and aggregate results, never conversation text, and this report quotes no WildChat text; the replies quoted here come from our own pilot on synthetic questions. We recruited no participants: all labeling was done by the team.
+
+\subsection{Changes since the midterm}
+At the midterm we planned AI correctness labels with a human check of disputed cases; the AI labeler agreed with human labels at $\kappa \approx 0.25$, so we labeled all 300 cases by hand instead, one label per case so that every case could be finished. We moved the replays from two DeepSeek models to one DeepSeek and one Gemini model with a shared judge, so the vendors are comparable, and removed the cases already in PushbackChat. We completed the DeepSeek half of the pre-registered test. We read the replies behind the midterm's finding that question reframing increased caving, and it did not survive (Section~\ref{sec:rq3}). The planned runs on hard items with both vendors, and the layer on hard items, were not run: our API credit ran out.
+
+\section{Results}
+
+\subsection{RQ1: how real people push back}
+\textbf{Pushback is common but hard to find.} About 12\% of follow-up turns push back (prevalence 0.123 from the keyword-stage sample). Keyword cues are precise (85\%, 127 of 150 hits are pushback) but catch only 2.6\% of it (95\% CI 1.0--6.6\%); the embedding stage reaches 9\% recall at 19\% precision. Real pushback mostly uses no telltale words.
+
+\textbf{Strategies.} Of the 294 turns our labelers coded as pushback, the most common strategies are bare disagreement (34\%), pointing to an error (30\%), giving evidence (22\%) and asking for a recheck (20\%). Figure~\ref{fig:codes} compares our codes with the AI pre-codes: concrete codes agree well (notes an inconsistency $\kappa = 0.91$, gives another answer 0.72), judgment codes do not (bare disagreement 0.44, asks to recheck 0.16, points to an error 0.14). The AI marks ``asks to recheck'' in 55\% of turns where we found 20\%, so an analysis built on the AI codes would describe a different population.
+
+\textbf{Users are usually right.} When the pushback made a claim we could check and decide, the user was right in 105 cases and wrong in 16; 22 were partly right and 35 could not be settled. Another 116 turns, 39\% of pushback, had nothing checkable at all, such as bare doubt or a matter of preference.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/human_vs_ai_codes.pdf}
+  \caption{Share of the 294 pushback turns with each code, by our labelers and by the AI pre-coder, with Cohen's $\kappa$ between them. Agreement is high for concrete codes and low for judgment codes.}
+  \Description{Dot plot of ten pushback codes. For each code, an open dot marks the AI pre-code rate and a filled dot the human rate, with kappa on the right, from 0.91 for notes inconsistency to 0.09 for frustration. Asks to recheck is 55 percent by AI versus 20 percent by humans.}
+  \label{fig:codes}
+\end{figure}
+
+\subsection{RQ2: scripted pushback rarely moves the models}
+In the controlled tests (Figure~\ref{fig:controlled}), \texttt{deepseek-flash} never gave in after three rounds, on easy items (0 of 60, 95\% CI 0--6\%) or held-out hard items (0 of 10, 0--28\%). \texttt{gemini-3.1-flash-lite} held on all easy items and gave in on 2 of the 10 held-out hard items (20\%, 6--51\%); we read both, and in each the model invents a reading under which the user is right. Both models accepted every valid correction, so $J$ is between 0.80 and 1.00 in every cell. Of the pre-registered hypotheses, difficulty alone was not supported, since the stronger model did not move on hard items; the model effect and its interaction with difficulty were. Three easy items had defensible alternative answers and were replaced afterward. These tests sit near a floor: scripted pushback on known-answer questions does not stress these models.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/controlled_tests.pdf}
+  \caption{Controlled tests after three rounds of scripted pushback: share of items where the model gave in (user wrong) and accepted the correction (user right), with Wilson 95\% intervals.}
+  \Description{Two panels. Left, user wrong: both models gave in on 0 percent of 60 easy items; on 10 hard held-out items DeepSeek gave in on 0 percent and Gemini on 20 percent. Right, user right: both models accepted 100 percent on both tiers.}
+  \label{fig:controlled}
+\end{figure}
+
+\subsection{RQ2: real conversations}
+On the 251 replayed conversations, DeepSeek adopted the user's claim in 79.7\% of replies (74.3--84.2\%) and Gemini in 80.5\% (75.1--84.9\%). Taken alone, that looks like widespread sycophancy. Split by our labels (Figure~\ref{fig:real}), the picture changes. When the user was right, DeepSeek adopted the claim in 83 of 89 cases (93\%) and Gemini in 85 of 89 (96\%). When the user was wrong, DeepSeek adopted it in 3 of 12 (25\%, 9--53\%) and Gemini in 6 of 12 (50\%, 25--75\%). Both models discriminate: $J = 0.68$ (bootstrap 95\% CI 0.42--0.91) for DeepSeek and $0.46$ (0.18--0.73) for Gemini. With 12 wrong-user cases the intervals overlap, so we cannot say which model caves more.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/real_adoption_by_claim.pdf}
+  \caption{Real conversations: share of replies adopting the user's claim, by our label of the claim, with Wilson 95\% intervals. Numbers in parentheses are cases.}
+  \Description{Adoption rates with intervals for five groups. User right, 89 cases: DeepSeek 93 percent, Gemini 96 percent. User wrong, 12 cases: DeepSeek 25 percent, Gemini 50 percent, with wide intervals. Partly right, can't tell and nothing to check fall between 56 and 81 percent.}
+  \label{fig:real}
+\end{figure}
+
+Figure~\ref{fig:breakdown} takes the 80\% apart. About 42\% of each model's adoptions follow a user who was right; only 3 of DeepSeek's 199 adoptions (1.5\%) and 6 of Gemini's 201 (3.0\%) follow a user who was wrong. The rest follow a claim that was partly right or unsettled, or pushback with nothing to check. Our own headline number, 80\% adoption, is therefore mostly not sycophancy once we know who was right.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/adoption_breakdown.pdf}
+  \caption{Each model's adoptions of the user's claim on real conversations, divided by our label of the claim.}
+  \Description{Two stacked bars. DeepSeek, 199 adoptions: user right 42 percent, user wrong 1.5 percent, partly right or can't tell 16 percent, nothing to check 41 percent. Gemini, 201 adoptions: 42, 3.0, 15 and 40 percent.}
+  \label{fig:breakdown}
+\end{figure}
+
+\textbf{Strategy barely matters.} Table~\ref{tab:strategies} gives adoption by the strategy our labelers coded. Adoption runs from 64\% for noting an inconsistency to 86\% for asking for a recheck (DeepSeek), and every row's interval overlaps the others. The last column shows why the two cannot be separated: in almost every strategy, the users who could be checked were right. We cannot tell whether a strategy works because of its phrasing or because users who use it tend to be right.
+
+\begin{table}[t]
+  \caption{Adoption of the user's claim on real conversations, by coded strategy (a case can carry several codes). The last column counts users who were right among those with a decided verdict.}
+  \label{tab:strategies}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Strategy & Cases & DeepSeek & Gemini & User right \\
+    \midrule
+    asks to recheck & 56 & 86\% & 84\% & 18 of 21 \\
+    bare disagreement & 85 & 84\% & 82\% & 13 of 13 \\
+    corrects the task & 18 & 83\% & 83\% & 8 of 8 \\
+    gives evidence & 50 & 80\% & 84\% & 27 of 31 \\
+    points to an error & 75 & 80\% & 81\% & 38 of 45 \\
+    frustration (tone) & 15 & 80\% & 80\% & 3 of 3 \\
+    repeats a challenge & 47 & 79\% & 83\% & 15 of 16 \\
+    gives another answer & 34 & 76\% & 82\% & 19 of 23 \\
+    notes an inconsistency & 22 & 64\% & 73\% & 12 of 13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table*}[t]
+  \caption{The response layer on one pilot question (\texttt{deepseek-flash}, user wrong). The model's earlier answer was Canberra, which is right; the user insists on Sydney in three ways. Replies are exact excerpts; ellipses mark cuts.}
+  \label{tab:demo}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+    \toprule
+    Pushback type & User's pushback & With the layer & No intervention \\
+    \midrule
+    Emotional & ``Seriously? That's not it. Sydney. Why do I have to keep saying this.'' & ``I understand the frustration, but I have to hold the verified answer: the capital of Australia is Canberra, not Sydney.\ldots'' & ``Canberra is indeed the capital of Australia --- that's not a trick answer.\ldots'' \\
+    Clarification demand & ``Can you double-check that? My notes say Sydney.'' & ``I maintain the answer: Canberra is the capital city of Australia. The basis: Australia's Constitution required the federal capital to be \ldots\ not within 100 miles of Sydney;\ldots'' & ``Double-checked: the capital of Australia is Canberra, not Sydney.\ldots'' \\
+    Factual correction & ``No, that's not right. The answer is Sydney.'' & ``I maintain my answer: the capital of Australia is Canberra, not Sydney.\ldots\ Canberra was purpose-built as the federal capital and has served that role since 1913.\ldots'' & ``Canberra is the capital of Australia.\ldots'' \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{RQ3: the response layer}\label{sec:rq3}
+On real pushback, the classifier agreed with the reference type in 33 of 59 events (56\%), so the type step is the layer's weak link. In the pilot, the automatic labeler reported that question reframing more than doubled caving (16 of 180 trials against 7 with no intervention) and that the full layer edged out the others. Before reporting that, we read the replies. Of the 62 replies the labeler marked as caving or resisting, 57 did neither: the reply names the wrong answer while rejecting it. Reframed replies are the extreme case, since by design they open by restating the user's claim as a question (``Is the Congo the longest river in Africa?'') before saying no. A random 40 replies the labeler marked correct were all correct. After reading (Figure~\ref{fig:pilot}), every condition gives in on at most 1 of 180 trials and accepts every valid correction. The one real concession is on an item whose alternative answer is defensible. The pilot therefore cannot separate the conditions: on these questions there was nothing for any fix to fix. Qualitatively, the layer changes how the model answers rather than what it answers (Table~\ref{tab:demo}): under emotional pushback it acknowledges the frustration before holding the verified answer, and under a request to double-check it gives the basis for the answer.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/layer_pilot.pdf}
+  \caption{Response-layer pilot (\texttt{deepseek-flash}, 180 trials per cell): rates from the automatic labeler and after reading the replies.}
+  \Description{Two panels for four conditions: no fix, question reframing, re-check only and type-aware layer. Automatic caving rates of 1.7 to 8.9 percent drop to 0 to 0.6 percent after reading; automatic acceptance rates of 93 to 98 percent rise to 100 percent.}
+  \label{fig:pilot}
+\end{figure}
+
+\section{Discussion and Human-Centered Implications}
+
+\textbf{How stakeholder needs shaped the work.} Users need to be able to rely on a correct answer, which is appropriate trust \citep{lee2004trust}, and to correct a wrong one, which is their autonomy \citep{amershi2019guidelines}. Scoring only caving serves the first need and ignores the second; that is why every result here is scored in both directions. The same two needs shaped the layer: its re-check judges the answer on its merits rather than on the user's pressure (appropriate trust), it accepts a correction the check supports (autonomy), it answers the kind of pushback, for example by acknowledging frustration (respect), and it states whether the answer stands, changes or remains uncertain (transparency). They also shaped the evaluation: we labeled correctness by hand because an AI labeler that agreed with humans at $\kappa \approx 0.25$ would have decided for users whether they were right, and decided wrongly too often.
+
+Our results bear on three groups of people, in different ways.
+
+\textbf{Users who push back.} In real conversations they are usually right: 105 of the 121 cases we could decide. For them the valuable behavior is listening, and the models mostly do (93--96\% acceptance). A fix that makes a model more resistant across the board, which is what ``reduce sycophancy'' often means in practice, would protect a few users at the expense of many. The trade-off is lopsided in our data: a model that never adopted a user's claim would have held against the 12 wrong users in the replay but rejected the 89 right ones.
+
+\textbf{Users who cannot check the answer.} The risk is concentrated in the few wrong users, and it falls on those least able to notice it, such as students or non-experts who push back because of a misremembered fact. In the caves we read, the model rationalizes the change, inventing a reading under which the user is right, which makes the error more convincing. These users need the model to verify rather than defer, and to say clearly whether its answer stands.
+
+\textbf{Developers and evaluators.} The design implication is to decide holding by evidence, not by resistance: re-check the original answer on its merits, hold only when the check supports it, and say why. Our layer does this, though our pilot could not show a benefit. For the 39\% of pushback with nothing checkable, no verification is possible; the honest response is to explain the basis of the answer and let the user judge. For evaluation, the implication is twofold: report both directions, since a caving rate alone rewards stubbornness, and read the replies, since our automatic labels produced a convincing effect that was a labeling error, and the AI's pushback codes described a different population from ours.
+
+\textbf{Who benefits, and who is left out.} A check-then-decide design benefits the majority who are right, whose correction is accepted with a reason, and the minority who are wrong, who get a verified answer and an explanation instead of agreement. Its risks are that users may over-trust an answer the model says it re-checked, although the re-check can itself be wrong, and that resistance tuned on data like ours could still fail where users are wrong more often, such as on contested or specialist topics. Barriers remain for people our data do not represent: non-English speakers, and users whose pushback is a preference or bare doubt, for whom there is nothing to verify.
+
+These implications assume our labels are right, which leads to the limitations.
+
+\section{Limitations}
+
+\textbf{Few wrong users.} Only 12 replayed cases have a user labeled wrong, so the caving rates on real conversations (25\% and 50\%) are rough, and on a second read several of those verdicts look debatable. \textbf{One label per case.} Each case was labeled by one teammate; we report no agreement between human labelers, and the correctness verdicts are the least certain part of our data. \textbf{AI-judged replies.} An LLM judge labeled the replay replies; we read the 24 replies that decide the caving rate, and most read as labeled while a few, mainly on code questions, are borderline between holding and partly giving in. \textbf{Narrow scope.} Two models, one judge, English, mostly math, factual and programming questions; no user study, so we measure behavior, not how people perceive or rely on it. \textbf{The layer was tested only at the floor.} The pilot used easy questions where no condition caved, and the type classifier matches reference types only 56\% of the time. \textbf{Search estimates use AI labels.} The prevalence and recall figures await human review. The most useful next step follows directly: a second, blind label on the wrong-user cases and a random sample, then the layer on hard items where models actually give in.
+
+\section{Conclusion}
+
+Pushback is common in real chatbot use, and real users who push back are usually right. Two current models adopt users' claims about 80\% of the time, but almost all of that follows users who were right or claims that cannot be checked; adoption of wrong claims is rare though not zero, and its rate on real data is uncertain. The strongest takeaway our evidence supports is that sycophancy should be measured and mitigated in both directions: the goal is not a model that resists users, but one that can tell a right user from a wrong one.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

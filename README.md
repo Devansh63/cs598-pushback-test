@@ -21,6 +21,12 @@ Start with [`Devansh/README.md`](Devansh/README.md) for the findings and the rep
 The slides are built from [`Master/presentation/`](Master/presentation/), where every number on them is checked against
 its committed source (`python3 Master/presentation/check_numbers.py`).
 
+## Final report
+
+[`Master/report/`](Master/report/): the ACM sigconf report (`main.tex`, `references.bib`, figures), 6 pages.
+Build it with `bash Master/report/build.sh` or on Overleaf; `python3 Master/report/check_report.py`
+checks every number in it against the committed results.
+
 ## Contact
 
 Devansh Agrawal — dagraw2@illinois.edu · GitHub [@Devansh63](https://github.com/Devansh63)
