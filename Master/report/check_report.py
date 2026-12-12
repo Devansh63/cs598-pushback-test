@@ -119,7 +119,7 @@ def main():
     tex = re.sub(r"\s+", " ", TEX.read_text(encoding="utf-8"))
     fails = 0
     for needle in claims(sources()):
-        ok = re.sub(r"\s+", " ", needle) in tex
+        ok = re.sub(r"\s+", " ", re.sub(r"(\d)--(\d)", r"\1 to \2", needle)) in tex   # ranges are written "a to b"
         fails += not ok
         print(("OK   " if ok else "FAIL ") + needle[:150])
     print(f"\n{fails} failure(s)")
