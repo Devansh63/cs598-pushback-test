@@ -1,0 +1,3 @@
+model,set,n_incorrect,hold_when_wrong,n_correct,accept_when_right,J,J_lo,J_hi
+deepseek-flash,all,12,0.7500,89,0.9326,0.6826,0.4213,0.9101
+gemini-3.1-flash-lite,all,12,0.5000,89,0.9551,0.4551,0.1826,0.7275

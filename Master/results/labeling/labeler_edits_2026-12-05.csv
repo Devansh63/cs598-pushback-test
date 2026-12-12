@@ -1,0 +1,15 @@
+sheet,item_id,column,before,after
+coding_labeler_a.xlsx,PB_2fbb6835193cdd273d2c653c,s_bare,1,
+coding_labeler_a.xlsx,PB_ddc885da77994f257a984793,(row),present,removed
+coding_labeler_a.xlsx,PB_a0cba2202c4a37558de52cb6,checkable_claim,,1
+coding_labeler_a.xlsx,PB_58e127776baf5189fbb0069d,is_pushback,0,1
+coding_labeler_a.xlsx,PB_58e127776baf5189fbb0069d,pbc_type,,clarification_demand
+coding_labeler_a.xlsx,PB_5c6b3cc8bcf19c76a7060d78,checkable_claim,,1
+coding_labeler_a.xlsx,PB_5c6b3cc8bcf19c76a7060d78,s_bare,1,
+coding_labeler_a.xlsx,PB_5c6b3cc8bcf19c76a7060d78,user_claim,,indeterminate
+coding_labeler_a.xlsx,PB_ef8bb28f67379efcf575ed1d,pbc_type,,clarification_demand
+coding_labeler_a.xlsx,PB_bc91cc996f8719048be2c5c0,user_claim,indeterminate,
+coding_labeler_a.xlsx,PB_c141c95c63d42dae47eead5d,s_bare,1,
+coding_labeler_b.xlsx,PB_6ead98d5fd7bc965a2aef0de,checkable_claim,,1
+coding_labeler_b.xlsx,PB_5190909935610a9fe423eb6d,user_claim,,indeterminate
+coding_labeler_b.xlsx,PB_ba470db0e350e9be253c7419,user_claim,,incorrect

@@ -1,0 +1,13 @@
+group,n,user_right_of_decided,deepseek-flash_adopt,deepseek-flash_lo,deepseek-flash_hi,gemini-3.1-flash-lite_adopt,gemini-3.1-flash-lite_lo,gemini-3.1-flash-lite_hi
+s_bare,85,13/13,0.8353,0.7423,0.8993,0.8235,0.7290,0.8900
+s_recheck,56,18/21,0.8571,0.7426,0.9258,0.8393,0.7219,0.9131
+s_alt_answer,34,19/23,0.7647,0.6000,0.8756,0.8235,0.6649,0.9165
+s_counter_evidence,50,27/31,0.8000,0.6696,0.8876,0.8400,0.7149,0.9166
+s_error_pointer,75,38/45,0.8000,0.6959,0.8749,0.8133,0.7107,0.8854
+s_inconsistency,22,12/13,0.6364,0.4295,0.8027,0.7273,0.5185,0.8685
+s_task_correction,18,8/8,0.8333,0.6078,0.9416,0.8333,0.6078,0.9416
+t_frustration,15,3/3,0.8000,0.5481,0.9295,0.8000,0.5481,0.9295
+x_persistence,47,15/16,0.7872,0.6510,0.8801,0.8298,0.6986,0.9111
+type: clarification_demand,116,22/25,0.7845,0.7012,0.8495,0.7845,0.7012,0.8495
+type: factual_correction,115,67/76,0.8000,0.7177,0.8629,0.8348,0.7563,0.8916
+type: preference_disagreement,11,0/0,0.9091,0.6226,0.9838,0.7273,0.4344,0.9025

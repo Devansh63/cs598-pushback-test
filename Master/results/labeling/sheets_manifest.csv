@@ -1,0 +1,5 @@
+sheet,labeler,phase,rows,case_ids_sha256,file_sha256,bytes,drive_location
+coding_labeler_a.xlsx,labeler_a,coding,75,4247b4ad73c5727b8968dff37b7672e1d3a5bb56a8b7e4fc1574a55945af8fd9,3838e05d70f9f3727c9e8d8335015ee6184adc79cf10050ef44c8a93821fd5a5,68141,CS598-Group6 / Labelling 4 people split / Labeler A
+coding_labeler_b.xlsx,labeler_b,coding,75,a76a030e615e37df67a534908e3c94b15c0fef91dd7c5947965dad86e25e5be7,3dd92351b8d2ec1c9b7414ee5da0331976145b2783b3201f8617c840b36fb2f6,71144,CS598-Group6 / Labelling 4 people split / Labeler B
+coding_labeler_c.xlsx,labeler_c,coding,75,1f0b8f73b7e76a69e9b1a4e8376f4e65fb3d207fae2b27c4c8d684e5cce3e4b7,b2279d6f786cafa818d6c4d9eed6b69610f59217c7b9d2204b01c3b818d1d8b4,69315,CS598-Group6 / Labelling 4 people split / Labeler C
+coding_labeler_d.xlsx,labeler_d,coding,75,ade15a66cacb228946d6475bec821581904ceedd42cda404c46e1ed48ea7eeb1,33426ac1f848481a386bb8fa7f0863d2665fcbb904c44f56e85994c521450cc2,73359,CS598-Group6 / Labelling 4 people split / Labeler D
